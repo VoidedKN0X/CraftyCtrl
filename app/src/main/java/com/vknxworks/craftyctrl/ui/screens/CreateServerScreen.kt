@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.components.CtrlExposedDropdownMenu
 import com.vknxworks.craftyctrl.ui.components.CtrlTopBar
 import com.vknxworks.craftyctrl.ui.components.CtrlBackButton
@@ -268,6 +269,8 @@ fun CreateServerScreen(
     BackHandler(enabled = busy) {}
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             CtrlTopBar(

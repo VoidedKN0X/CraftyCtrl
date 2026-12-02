@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -100,6 +101,8 @@ fun AuditLogScreen(api: CraftyApi, onBack: () -> Unit) {
         }
     }
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         topBar = {
             CtrlTopBar(
                 title = { Text(stringResource(R.string.audit_title), fontWeight = FontWeight.Bold) },
@@ -158,6 +161,8 @@ fun UsersScreen(api: CraftyApi, onBack: () -> Unit) {
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(it) } }
     val state = vm.users
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CtrlTopBar(
@@ -369,6 +374,8 @@ fun RolesScreen(api: CraftyApi, onBack: () -> Unit) {
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(it) } }
     val state = vm.roles
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             CtrlTopBar(

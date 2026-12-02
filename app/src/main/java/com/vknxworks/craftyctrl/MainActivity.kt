@@ -95,7 +95,7 @@ class MainActivity : FragmentActivity() {
             val dark = ThemePrefs.isDark()
             LaunchedEffect(dark) {
                 val clear = android.graphics.Color.TRANSPARENT
-                val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+                val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 window.decorView.setBackgroundColor(if (dark) 0xFF08080A.toInt() else 0xFFF5F5F1.toInt())
             }

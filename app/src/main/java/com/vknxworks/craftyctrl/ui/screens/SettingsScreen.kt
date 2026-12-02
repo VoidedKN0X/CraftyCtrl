@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.theme.PulseAccent
 import com.vknxworks.craftyctrl.ui.components.CtrlTopBar
 import com.vknxworks.craftyctrl.ui.components.CtrlBackButton
@@ -128,6 +129,8 @@ fun SettingsScreen(api: com.vknxworks.craftyctrl.data.CraftyApi, onBack: () -> U
     }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         topBar = {
             CtrlTopBar(
                 title = { Text(stringResource(R.string.settings), fontWeight = FontWeight.Bold) },

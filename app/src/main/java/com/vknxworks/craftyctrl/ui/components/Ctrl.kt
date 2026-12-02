@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.components
 
+import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import androidx.compose.ui.draw.shadow
 import com.vknxworks.craftyctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
@@ -243,7 +244,7 @@ fun CtrlTopBar(
     Row(
         modifier
             .fillMaxWidth()
-            .background(CtrlColors.Background)
+            .pulseBackground()
             .statusBarsPadding()
             .heightIn(min = 64.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),

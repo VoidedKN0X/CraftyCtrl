@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.craftyctrl.ui.components.CtrlBottomBarSpace
@@ -213,7 +214,7 @@ private fun ServersTab(
     PullToRefreshBox(
         isRefreshing = vm.refreshing,
         onRefresh = vm::refreshNow,
-        modifier = Modifier.fillMaxSize().background(CtrlColors.Background),
+        modifier = Modifier.fillMaxSize().pulseBackground(),
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -349,7 +350,7 @@ private fun ServerCard(row: ServerRow, modifier: Modifier, onClick: () -> Unit) 
 @Composable
 private fun HostTab(vm: ServerListViewModel, host: String, bottomPadding: Dp, username: String?, onYou: () -> Unit) {
     val h = vm.host
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 8.dp)) {
             CtrlMainTopBar("Crafty") { ProfileButton(username, onYou) }
             CtrlHeader(

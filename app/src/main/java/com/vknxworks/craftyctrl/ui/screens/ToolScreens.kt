@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.components.CtrlTopBar
 import com.vknxworks.craftyctrl.ui.components.CtrlBackButton
 import com.vknxworks.craftyctrl.ui.components.CtrlDialog
@@ -76,6 +77,8 @@ fun AddonsScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -208,6 +211,8 @@ fun LogsScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
     BackHandler(enabled = open != null) { vm.openFile(null) }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             CtrlTopBar(
