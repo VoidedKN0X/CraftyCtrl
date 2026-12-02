@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.sp
 import com.vknxworks.craftyctrl.ui.components.CtrlCardBorder
 import com.vknxworks.craftyctrl.ui.components.CtrlLabel
 import com.vknxworks.craftyctrl.ui.theme.CtrlColors
-import com.vknxworks.craftyctrl.ui.theme.SpaceGrotesk
+import com.vknxworks.craftyctrl.ui.theme.InstrumentSans
 import com.vknxworks.craftyctrl.ui.components.CtrlSheet
 import com.vknxworks.craftyctrl.ui.components.CtrlSwitch
 import androidx.compose.foundation.background
@@ -130,7 +130,7 @@ fun GroupRow(
                 Spacer(Modifier.width(14.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontFamily = SpaceGrotesk, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = InstrumentSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         subtitle,

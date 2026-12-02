@@ -3,6 +3,20 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.16.0] - 2026-12-02
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+
+- **A new look: Pulse.** CraftyCtrl gets the calmer, more modern design that AdCtrl got first, replacing the violet "Signal" look. Dark mode is now pure black with deeper, borderless cards; light mode is a soft cool white. Dark or light still follows your phone.
+- **A colour of its own.** CraftyCtrl's accent is now mint instead of violet, so each Ctrl app is easy to tell apart while they all share the same look.
+- **The selected tab is a white pill** (black in light mode) in the tab bar, instead of a violet one.
+- **Main buttons are white pills** (black in light mode) instead of violet rounded rectangles.
+- **Rounder controls.** Switches, chips, small buttons and the profile picture are now fully round.
+- **A new font.** Text uses Instrument Sans instead of Space Grotesk, and small labels use it too instead of a monospaced font, so the app reads more calmly. Section names are no longer in capitals.
+- **Cards no longer have outlines**; they stand out from the background by their colour alone.
+
 ## [2.15.3] - 2026-11-22
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

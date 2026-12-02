@@ -28,7 +28,7 @@ import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.data.ServerState
 
 // "Ctrl / Signal": the look shared by every Ctrl app. Near-black background, flat surfaces with
-// hairline borders, one accent colour, Space Grotesk for text and JetBrains Mono for numbers and labels.
+// hairline borders, one accent colour, Instrument Sans for text and JetBrains Mono for numbers and labels.
 
 /** One Signal palette (dark or light). Read the current one through [CtrlColors] or [LocalCtrlColors]. */
 @Immutable
@@ -61,47 +61,47 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
  * The other colours follow the device's dark or light setting.
  */
 object CtrlColors {
-    val Accent = Color(0xFFB48CFF)
-    val OnAccent = Color(0xFF08080A)
+    val Accent = Color(0xFF34D399)
+    val OnAccent = Color(0xFF000000)
 
     val Dark = CtrlPalette(
         isDark = true,
-        background = Color(0xFF08080A),
-        surface = Color(0xFF141417),
-        raised = Color(0xFF1C1C21),
-        track = Color(0xFF26262C),
-        cardBorder = Color(0xFF232328),
-        controlBorder = Color(0xFF2A2A2F),
-        divider = Color(0xFF1E1E23),
-        switchOff = Color(0xFF2A2A30),
-        pinEmpty = Color(0xFF3A3A41),
-        text = Color(0xFFF4F4F2),
-        muted = Color(0xFFA3A3AB),
-        inactive = Color(0xFF8C8C94),
-        error = Color(0xFFFF6B6B),
-        onError = Color(0xFF08080A),
+        background = Color(0xFF000000),
+        surface = Color(0xFF111215),
+        raised = Color(0xFF1A1B1F),
+        track = Color(0xFF1F2025),
+        cardBorder = Color(0xFF111215),
+        controlBorder = Color(0xFF1F2025),
+        divider = Color(0xFF1C1D22),
+        switchOff = Color(0xFF26272D),
+        pinEmpty = Color(0xFF2E2F35),
+        text = Color(0xFFF4F5F7),
+        muted = Color(0xFF8E929B),
+        inactive = Color(0xFF7A7E87),
+        error = Color(0xFFFB7185),
+        onError = Color(0xFF000000),
         warn = Color(0xFFE5A92E),
         accentText = Accent,
     )
 
     val Light = CtrlPalette(
         isDark = false,
-        background = Color(0xFFF5F5F1),
+        background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
-        raised = Color(0xFFECECE7),
-        track = Color(0xFFE2E2DC),
-        cardBorder = Color(0xFFDEDED7),
-        controlBorder = Color(0xFFD2D2CA),
-        divider = Color(0xFFE6E6E0),
-        switchOff = Color(0xFFDCDCD5),
-        pinEmpty = Color(0xFFC9C9C1),
-        text = Color(0xFF0B0B0D),
-        muted = Color(0xFF5C5C64),
-        inactive = Color(0xFF74747C),
-        error = Color(0xFFD93636),
+        raised = Color(0xFFE9EBEF),
+        track = Color(0xFFE3E6EA),
+        cardBorder = Color(0xFFFFFFFF),
+        controlBorder = Color(0xFFD9DCE2),
+        divider = Color(0xFFECEEF1),
+        switchOff = Color(0xFFDADDE3),
+        pinEmpty = Color(0xFFCDD1D8),
+        text = Color(0xFF111216),
+        muted = Color(0xFF5E626C),
+        inactive = Color(0xFF747882),
+        error = Color(0xFFD12B4A),
         onError = Color(0xFFFFFFFF),
         warn = Color(0xFFAD7400),
-        accentText = Color(0xFF6A3BDB),
+        accentText = Color(0xFF0B7A5C),
     )
 
     private val p: CtrlPalette @Composable @ReadOnlyComposable get() = LocalCtrlColors.current
@@ -236,8 +236,8 @@ private fun signalScheme(c: CtrlPalette) = if (c.isDark) {
         surfaceVariant = c.raised,
         onSurfaceVariant = c.muted,
         surfaceTint = Color.Transparent,
-        inverseSurface = Color(0xFF141417),
-        inverseOnSurface = Color(0xFFF4F4F2),
+        inverseSurface = Color(0xFF111215),
+        inverseOnSurface = Color(0xFFF4F5F7),
         error = c.error,
         onError = c.onError,
         errorContainer = Color(0xFFFBE4E4),
@@ -268,12 +268,12 @@ private val SignalShapes = Shapes(
 )
 
 
-/** Space Grotesk (SIL OFL 1.1), bundled: all UI text and headings. */
-val SpaceGrotesk: FontFamily = FontFamily(
-    groteskFont(400),
-    groteskFont(500),
-    groteskFont(600),
-    groteskFont(700),
+/** Instrument Sans (SIL OFL 1.1), bundled: all UI text and headings. */
+val InstrumentSans: FontFamily = FontFamily(
+    instrumentSansFont(400),
+    instrumentSansFont(500),
+    instrumentSansFont(600),
+    instrumentSansFont(700),
 )
 
 /** JetBrains Mono (SIL OFL 1.1), bundled: numbers, data readouts, section labels, logs and the wordmark. */
@@ -287,7 +287,7 @@ val JetBrainsMono: FontFamily = FontFamily(
 val Mono: FontFamily = JetBrainsMono
 
 private fun sg(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
-    fontFamily = SpaceGrotesk,
+    fontFamily = InstrumentSans,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = weight,
@@ -315,19 +315,19 @@ private val SignalTypography = Typography(
 /** The Signal text styles that have no Material slot. */
 object CtrlType {
     /** Section labels: JetBrains Mono 11, upper case, wide tracking (callers upper-case the text). */
-    val Label = TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.16.em)
+    val Label = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
     /** The "CRAFTY/CTRL" wordmark. */
-    val Wordmark = TextStyle(fontFamily = JetBrainsMono, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.14.em)
+    val Wordmark = TextStyle(fontFamily = InstrumentSans, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
     /** Giant readout on hero cards. */
-    val Hero = TextStyle(fontFamily = SpaceGrotesk, fontSize = 64.sp, lineHeight = 60.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
+    val Hero = TextStyle(fontFamily = InstrumentSans, fontSize = 64.sp, lineHeight = 60.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
     /** Big screen title (56). */
-    val Display = TextStyle(fontFamily = SpaceGrotesk, fontSize = 56.sp, lineHeight = 54.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.04).em)
+    val Display = TextStyle(fontFamily = InstrumentSans, fontSize = 56.sp, lineHeight = 54.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.04).em)
     /** Readout in a metric card. */
-    val Metric = TextStyle(fontFamily = SpaceGrotesk, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
+    val Metric = TextStyle(fontFamily = InstrumentSans, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
     /** Small mono data next to rows. */
-    val MonoSmall = TextStyle(fontFamily = JetBrainsMono, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
+    val MonoSmall = TextStyle(fontFamily = InstrumentSans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
     /** Mono status words in lists. */
-    val MonoStatus = TextStyle(fontFamily = JetBrainsMono, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.em)
+    val MonoStatus = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
 }
 
 /** Signal Dark or Signal Light, following the device's dark-mode setting. */
@@ -368,12 +368,12 @@ val ConsoleDim: Color
     @Composable @ReadOnlyComposable get() = CtrlColors.Dark.muted
 
 /**
- * Space Grotesk at [weight], from the one variable font file (300 to 700): one file covers every weight the
+ * Instrument Sans at [weight], from the one variable font file (300 to 700): one file covers every weight the
  * app uses, instead of a separate file for each.
  */
 @OptIn(ExperimentalTextApi::class)
-private fun groteskFont(weight: Int) = Font(
-    R.font.space_grotesk,
+private fun instrumentSansFont(weight: Int) = Font(
+    R.font.instrument_sans,
     FontWeight(weight),
     variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
 )

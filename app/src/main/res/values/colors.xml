@@ -1,5 +1,5 @@
 <resources>
     <!-- Signal Light background, shown while the app starts in light mode (values-night has the dark one). -->
-    <color name="window_bg">#F5F5F1</color>
+    <color name="window_bg">#F3F4F7</color>
     <color name="launcher_bg">#15171C</color>
 </resources>

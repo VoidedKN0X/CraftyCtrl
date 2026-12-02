@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.components
 
+import com.vknxworks.craftyctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -97,7 +98,7 @@ import com.vknxworks.craftyctrl.ui.IslandTab
 import com.vknxworks.craftyctrl.ui.pressScale
 import com.vknxworks.craftyctrl.ui.theme.CtrlColors
 import com.vknxworks.craftyctrl.ui.theme.CtrlType
-import com.vknxworks.craftyctrl.ui.theme.SpaceGrotesk
+import com.vknxworks.craftyctrl.ui.theme.InstrumentSans
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -141,7 +142,7 @@ fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
 /** Section label: JetBrains Mono 11, upper case, wide tracking, muted. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 // ---------------------------------------------------------------- top bars
@@ -195,7 +196,7 @@ fun CtrlAvatar(username: String?, onClick: () -> Unit, connected: Boolean = true
             if (initials == null) {
                 Icon(Icons.Outlined.AccountCircle, null, Modifier.size(22.dp), tint = CtrlColors.Text)
             } else {
-                Text(initials, fontFamily = SpaceGrotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.Text)
+                Text(initials, fontFamily = InstrumentSans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.Text)
             }
         }
         if (connected) {
@@ -239,7 +240,7 @@ fun CtrlMainTopBar(
     }
 }
 
-/** Sub-screen top bar: a square back button and the title in Space Grotesk, on the background (no fill). */
+/** Sub-screen top bar: a square back button and the title in Instrument Sans, on the background (no fill). */
 @Composable
 fun CtrlTopBar(
     title: @Composable () -> Unit,
@@ -386,8 +387,8 @@ fun CtrlMetricCard(
 @Composable
 fun CtrlProgress(fraction: Float, modifier: Modifier = Modifier, color: Color = CtrlColors.Text) {
     val f by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(500), label = "progress")
-    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(CtrlColors.Track)) {
-        Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(color))
+    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(percent = 50)).background(CtrlColors.Track)) {
+        Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(RoundedCornerShape(percent = 50)).background(color))
     }
 }
 
@@ -427,7 +428,7 @@ fun CtrlListRow(
                 Text(meta, style = CtrlType.MonoSmall, color = CtrlColors.Muted, maxLines = 1, modifier = Modifier.widthIn(min = 30.dp, max = 72.dp), overflow = TextOverflow.Ellipsis)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontFamily = SpaceGrotesk, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = InstrumentSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
                     Text(subtitle, style = CtrlType.MonoSmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -456,7 +457,7 @@ fun CtrlBottomBar(
     hazeState: HazeState? = null,
 ) {
     val haptics = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .fillMaxWidth()
@@ -492,15 +493,15 @@ fun CtrlBottomBar(
         ) {
             tabs.forEach { t ->
                 val isSel = t.index == selected
-                val bg by animateColorAsState(if (isSel) CtrlColors.Accent else Color.Transparent, label = "tabBg")
-                val tint by animateColorAsState(if (isSel) CtrlColors.OnAccent else CtrlColors.Muted, label = "tabTint")
+                val bg by animateColorAsState(if (isSel) PulseColors.Strong else Color.Transparent, label = "tabBg")
+                val tint by animateColorAsState(if (isSel) PulseColors.OnStrong else CtrlColors.Muted, label = "tabTint")
                 val src = remember { MutableInteractionSource() }
                 Row(
                     Modifier
                         .then(if (isSel) Modifier.weight(1f, fill = false) else Modifier.width(46.dp))
                         .height(48.dp)
                         .pressScale(src, 0.9f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(percent = 50))
                         .background(bg)
                         .clickable(src, indication = null, role = Role.Tab) {
                             if (!isSel) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -512,7 +513,7 @@ fun CtrlBottomBar(
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     BadgedBox(badge = {
-                        if (t.badge > 0) Badge(containerColor = CtrlColors.Error, contentColor = CtrlColors.OnAccent) { Text(if (t.badge > 99) "99+" else "${t.badge}") }
+                        if (t.badge > 0) Badge(containerColor = CtrlColors.Error, contentColor = PulseColors.OnStrong) { Text(if (t.badge > 99) "99+" else "${t.badge}") }
                     }) {
                         Icon(t.icon, null, Modifier.size(if (isSel) 18.dp else 20.dp), tint = tint)
                     }
@@ -520,7 +521,7 @@ fun CtrlBottomBar(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             t.label,
-                            fontFamily = SpaceGrotesk,
+                            fontFamily = InstrumentSans,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = tint,
@@ -566,11 +567,11 @@ fun CtrlSwitch(
             Modifier
                 .size(52.dp, 32.dp)
                 .alpha(if (enabled) 1f else 0.4f)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(percent = 50))
                 .background(track)
                 .padding(4.dp),
         ) {
-            Box(Modifier.offset(x = knobX).size(24.dp).clip(RoundedCornerShape(7.dp)).background(knob))
+            Box(Modifier.offset(x = knobX).size(24.dp).clip(RoundedCornerShape(percent = 50)).background(knob))
         }
     }
 }
@@ -590,8 +591,8 @@ fun CtrlButton(
         enabled = enabled,
         shape = ControlShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = CtrlColors.Accent,
-            contentColor = CtrlColors.OnAccent,
+            containerColor = PulseColors.Strong,
+            contentColor = PulseColors.OnStrong,
             disabledContainerColor = CtrlColors.Raised,
             disabledContentColor = CtrlColors.Inactive,
         ),

@@ -47,7 +47,7 @@ import com.vknxworks.craftyctrl.ui.theme.LocalStatusColors
 fun ProfileButton(username: String?, onClick: () -> Unit) = CtrlAvatar(username, onClick)
 
 /**
- * Screen header: a mono label over a big Space Grotesk title and one mono line of context, with action
+ * Screen header: a mono label over a big Instrument Sans title and one mono line of context, with action
  * buttons on the right. [icon] is kept for older call sites; Signal headers have no icon tile.
  */
 @Composable
