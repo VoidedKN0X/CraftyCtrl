@@ -3,6 +3,15 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.19.0] - 2026-12-02
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+
+- **The Pulse ring on the main screen.** The server list's overview is now a glowing ring: players online, lit for the share of player slots in use, with the servers running and the panel's CPU under it (or the CPU load, when no server is set up).
+- **The status bar follows the theme.** The strip behind the clock and icons now shows the app's soft accent glow over its background instead of plain black (or white), and lists scroll softly under it instead of stopping at a hard edge.
+
 ## [2.18.0] - 2026-12-02
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

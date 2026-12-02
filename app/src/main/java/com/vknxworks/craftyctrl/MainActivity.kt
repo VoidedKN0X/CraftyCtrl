@@ -1,5 +1,7 @@
 package com.vknxworks.craftyctrl
 
+import com.vknxworks.craftyctrl.ui.theme.PulseStatusBarHost
+import com.vknxworks.craftyctrl.ui.theme.LocalCtrlColors
 import com.vknxworks.craftyctrl.ui.lock.findFragmentActivity
 import android.Manifest
 import android.content.pm.PackageManager
@@ -97,7 +99,9 @@ class MainActivity : FragmentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 window.decorView.setBackgroundColor(if (dark) 0xFF08080A.toInt() else 0xFFF5F5F1.toInt())
             }
-            CraftyTheme { AppRoot() }
+            CraftyTheme {
+                PulseStatusBarHost(LocalCtrlColors.current.isDark) { AppRoot() }
+            }
         }
     }
 

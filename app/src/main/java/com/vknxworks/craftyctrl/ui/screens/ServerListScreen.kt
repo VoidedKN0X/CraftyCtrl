@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.craftyctrl.ui.components.CtrlBottomBarSpace
 import com.vknxworks.craftyctrl.ui.components.CtrlHeroCard
@@ -277,13 +278,15 @@ private fun ServersOverview(vm: ServerListViewModel, modifier: Modifier = Modifi
     val maxPlayers = live.sumOf { it.max ?: 0 }
     val h = vm.host
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        CtrlHeroCard(
+        // Pulse: players online as one glowing ring, lit for the share of player slots in use.
+        PulseRingHero(
+            value = "$players",
+            unit = if (maxPlayers > 0) "/$maxPlayers" else null,
             label = stringResource(R.string.players_online_2),
-            trailingLabel = h?.cpuPercent?.let { "CPU " + "%.0f%%".format(it) },
-        ) {
-            HeroNumber("$players", unit = if (maxPlayers > 0) " / $maxPlayers" else null)
-            if (vm.hostCpuSamples.size >= 2) HeroBars(vm.hostCpuSamples)
-        }
+            fraction = if (maxPlayers > 0) players.toFloat() / maxPlayers else 0f,
+            line = stringResource(R.string.servers_running) + " " + live.size + "/" + vm.rows.size,
+            sub = h?.cpuPercent?.let { "CPU " + "%.0f%%".format(it) },
+        )
         if (h != null && (h.memPercent != null || h.disks.isNotEmpty())) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 h.memPercent?.let { mp ->
@@ -444,13 +447,14 @@ private fun StorageCard(h: HostStats, rows: List<ServerRow>) {
 private fun HostOverview(vm: ServerListViewModel, h: HostStats) {
     val running = vm.rows.count { it.stats?.running == true }
     val players = vm.rows.sumOf { r -> r.stats?.takeIf { it.running }?.online ?: 0 }
-    CtrlHeroCard(
+    // Pulse: the panel's CPU load as one glowing ring.
+    PulseRingHero(
+        value = h.cpuPercent?.let { "%.0f".format(it) } ?: "—",
+        unit = if (h.cpuPercent != null) "%" else null,
         label = stringResource(R.string.signal_cpu_load),
-        trailingLabel = h.cpuCores?.let { pluralStringResource(R.plurals.cpu_cores, it, it) },
-    ) {
-        HeroNumber(h.cpuPercent?.let { "%.0f".format(it) } ?: "—", unit = if (h.cpuPercent != null) "%" else null)
-        if (vm.hostCpuSamples.size >= 2) HeroBars(vm.hostCpuSamples)
-    }
+        fraction = ((h.cpuPercent ?: 0.0) / 100.0).toFloat(),
+        line = h.cpuCores?.let { pluralStringResource(R.plurals.cpu_cores, it, it) },
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         CtrlMetricCard(stringResource(R.string.servers_running), "$running", Modifier.weight(1f), unit = " / ${vm.rows.size}")
         CtrlMetricCard(stringResource(R.string.players_online_2), "$players", Modifier.weight(1f))
