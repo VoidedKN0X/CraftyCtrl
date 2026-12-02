@@ -33,7 +33,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Back up and restore settings** to a file that never holds a login, address or PIN
 - **English, Dutch, French and German**, following the phone's language
 - **App lock** with its own PIN and optional fingerprint unlock; your Crafty login stays encrypted while the app is locked, and two switches keep the app out of screenshots and the recent apps view
-- The Ctrl / Pulse look shared by every Ctrl app: dark and light modes that follow your phone, one violet accent, Instrument Sans and JetBrains Mono
+- The Ctrl / Pulse look shared by every Ctrl app: dark and light modes that follow your phone, one accent colour per app (or your wallpaper's), your phone's own font and JetBrains Mono
 
 ## Requirements
 
@@ -222,6 +222,6 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 CraftyCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The app bundles two fonts, both under the [SIL Open Font License 1.1](https://openfontlicense.org) (licence texts in `app/src/main/assets/licenses/`): [Instrument Sans](https://github.com/Instrument/instrument-sans) by Florian Karsten and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) by JetBrains.
+The app bundles one font, [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) by JetBrains, under the [SIL Open Font License 1.1](https://openfontlicense.org) (licence text in `app/src/main/assets/licenses/`). Everything else uses your phone's own font.
 
 CraftyCtrl is an independent app and isn't made by or affiliated with Crafty Controller (Arcadia Technology) or Mojang/Microsoft.

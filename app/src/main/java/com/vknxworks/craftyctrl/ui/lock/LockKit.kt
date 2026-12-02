@@ -14,7 +14,7 @@ import com.vknxworks.craftyctrl.ui.components.CtrlButton
 import com.vknxworks.craftyctrl.ui.theme.CtrlColors
 import com.vknxworks.craftyctrl.ui.theme.CtrlType
 import com.vknxworks.craftyctrl.ui.theme.JetBrainsMono
-import com.vknxworks.craftyctrl.ui.theme.InstrumentSans
+import com.vknxworks.craftyctrl.ui.theme.SystemSans
 import com.vknxworks.craftyctrl.ui.components.CtrlDialog
 import android.app.Activity
 import android.content.Context
@@ -303,7 +303,7 @@ fun PinPadScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 title,
-                fontFamily = InstrumentSans,
+                fontFamily = SystemSans,
                 fontSize = 36.sp,
                 lineHeight = 40.sp,
                 fontWeight = FontWeight.Bold,
@@ -352,7 +352,7 @@ fun PinPadScreen(
                         }
                     } else {
                         OutlineKey(confirmLabel, enabled && showConfirm, Modifier.weight(1f), onConfirm) {
-                            Text(confirmLabel, fontFamily = InstrumentSans, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(confirmLabel, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                     DigitKey("0", enabled, Modifier.weight(1f)) {

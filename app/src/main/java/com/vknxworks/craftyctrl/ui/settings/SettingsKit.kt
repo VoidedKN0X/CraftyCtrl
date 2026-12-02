@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.settings
 
+import com.vknxworks.craftyctrl.ui.theme.PulseColors
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clipToBounds
@@ -11,7 +12,7 @@ import androidx.compose.ui.unit.sp
 import com.vknxworks.craftyctrl.ui.components.CtrlCardBorder
 import com.vknxworks.craftyctrl.ui.components.CtrlLabel
 import com.vknxworks.craftyctrl.ui.theme.CtrlColors
-import com.vknxworks.craftyctrl.ui.theme.InstrumentSans
+import com.vknxworks.craftyctrl.ui.theme.SystemSans
 import com.vknxworks.craftyctrl.ui.components.CtrlSheet
 import com.vknxworks.craftyctrl.ui.components.CtrlSwitch
 import androidx.compose.foundation.background
@@ -126,11 +127,13 @@ fun GroupRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Icon(icon, null, Modifier.size(20.dp), tint = iconTint.copy(alpha = alpha))
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, Modifier.size(18.dp), tint = iconTint.copy(alpha = alpha))
+                }
                 Spacer(Modifier.width(14.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontFamily = InstrumentSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         subtitle,

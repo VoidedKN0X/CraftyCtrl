@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.components
 
+import androidx.compose.ui.draw.shadow
 import com.vknxworks.craftyctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -98,7 +99,7 @@ import com.vknxworks.craftyctrl.ui.IslandTab
 import com.vknxworks.craftyctrl.ui.pressScale
 import com.vknxworks.craftyctrl.ui.theme.CtrlColors
 import com.vknxworks.craftyctrl.ui.theme.CtrlType
-import com.vknxworks.craftyctrl.ui.theme.InstrumentSans
+import com.vknxworks.craftyctrl.ui.theme.SystemSans
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -187,7 +188,7 @@ fun CtrlAvatar(username: String?, onClick: () -> Unit, connected: Boolean = true
             if (initials == null) {
                 Icon(Icons.Outlined.AccountCircle, null, Modifier.size(22.dp), tint = CtrlColors.Text)
             } else {
-                Text(initials, fontFamily = InstrumentSans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.Text)
+                Text(initials, fontFamily = SystemSans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.Text)
             }
         }
         if (connected) {
@@ -231,7 +232,7 @@ fun CtrlMainTopBar(
     }
 }
 
-/** Sub-screen top bar: a square back button and the title in Instrument Sans, on the background (no fill). */
+/** Sub-screen top bar: a square back button and the title in the system font, on the background (no fill). */
 @Composable
 fun CtrlTopBar(
     title: @Composable () -> Unit,
@@ -419,7 +420,7 @@ fun CtrlListRow(
                 Text(meta, style = CtrlType.MonoSmall, color = CtrlColors.Muted, maxLines = 1, modifier = Modifier.widthIn(min = 30.dp, max = 72.dp), overflow = TextOverflow.Ellipsis)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontFamily = InstrumentSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
                     Text(subtitle, style = CtrlType.MonoSmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -458,9 +459,9 @@ fun CtrlBottomBar(
     ) {
         Row(
             Modifier
-                .widthIn(max = 520.dp)
-                .fillMaxWidth()
-                .height(64.dp)
+                // Pulse: a floating pill only as wide as its tabs, translucent, with a soft shadow.
+                .shadow(24.dp, shape, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(60.dp)
                 .clip(shape)
                 .then(
                     if (hazeState != null) {
@@ -468,19 +469,18 @@ fun CtrlBottomBar(
                             state = hazeState,
                             style = HazeStyle(
                                 backgroundColor = CtrlColors.Background,
-                                tints = listOf(HazeTint(CtrlColors.Surface.copy(alpha = 0.92f))),
+                                tints = listOf(HazeTint(PulseColors.Bar)),
                                 blurRadius = 20.dp,
                                 noiseFactor = 0f,
                             ),
                         )
                     } else {
-                        Modifier.background(CtrlColors.Surface.copy(alpha = 0.92f))
+                        Modifier.background(PulseColors.Bar)
                     },
                 )
-                .border(1.dp, CtrlColors.ControlBorder, shape)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             tabs.forEach { t ->
                 val isSel = t.index == selected
@@ -489,7 +489,7 @@ fun CtrlBottomBar(
                 val src = remember { MutableInteractionSource() }
                 Row(
                     Modifier
-                        .then(if (isSel) Modifier.weight(1f, fill = false) else Modifier.width(46.dp))
+                        .then(if (isSel) Modifier else Modifier.width(48.dp))
                         .height(48.dp)
                         .pressScale(src, 0.9f)
                         .clip(RoundedCornerShape(percent = 50))
@@ -512,7 +512,7 @@ fun CtrlBottomBar(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             t.label,
-                            fontFamily = InstrumentSans,
+                            fontFamily = SystemSans,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = tint,

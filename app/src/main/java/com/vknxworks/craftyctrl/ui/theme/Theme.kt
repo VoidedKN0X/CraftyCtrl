@@ -28,7 +28,7 @@ import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.data.ServerState
 
 // "Ctrl / Signal": the look shared by every Ctrl app. Near-black background, flat surfaces with
-// hairline borders, one accent colour, Instrument Sans for text and JetBrains Mono for numbers and labels.
+// hairline borders, one accent colour, the system font for text and JetBrains Mono for numbers and labels.
 
 /** One Signal palette (dark or light). Read the current one through [CtrlColors] or [LocalCtrlColors]. */
 @Immutable
@@ -268,13 +268,8 @@ private val SignalShapes = Shapes(
 )
 
 
-/** Instrument Sans (SIL OFL 1.1), bundled: all UI text and headings. */
-val InstrumentSans: FontFamily = FontFamily(
-    instrumentSansFont(400),
-    instrumentSansFont(500),
-    instrumentSansFont(600),
-    instrumentSansFont(700),
-)
+/** The phone's own system font (Roboto, or the manufacturer's): all UI text and headings. */
+val SystemSans: FontFamily = FontFamily.Default
 
 /** JetBrains Mono (SIL OFL 1.1), bundled: numbers, data readouts, section labels, logs and the wordmark. */
 val JetBrainsMono: FontFamily = FontFamily(
@@ -287,7 +282,7 @@ val JetBrainsMono: FontFamily = FontFamily(
 val Mono: FontFamily = JetBrainsMono
 
 private fun sg(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
-    fontFamily = InstrumentSans,
+    fontFamily = SystemSans,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = weight,
@@ -315,19 +310,19 @@ private val SignalTypography = Typography(
 /** The Signal text styles that have no Material slot. */
 object CtrlType {
     /** Section labels: JetBrains Mono 11, upper case, wide tracking (callers upper-case the text). */
-    val Label = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
+    val Label = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
     /** The "CRAFTY/CTRL" wordmark. */
-    val Wordmark = TextStyle(fontFamily = InstrumentSans, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
+    val Wordmark = TextStyle(fontFamily = SystemSans, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
     /** Giant readout on hero cards. */
-    val Hero = TextStyle(fontFamily = InstrumentSans, fontSize = 64.sp, lineHeight = 60.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
+    val Hero = TextStyle(fontFamily = SystemSans, fontSize = 64.sp, lineHeight = 60.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
     /** Big screen title (56). */
-    val Display = TextStyle(fontFamily = InstrumentSans, fontSize = 56.sp, lineHeight = 54.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.04).em)
+    val Display = TextStyle(fontFamily = SystemSans, fontSize = 56.sp, lineHeight = 54.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.04).em)
     /** Readout in a metric card. */
-    val Metric = TextStyle(fontFamily = InstrumentSans, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
+    val Metric = TextStyle(fontFamily = SystemSans, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
     /** Small mono data next to rows. */
-    val MonoSmall = TextStyle(fontFamily = InstrumentSans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
+    val MonoSmall = TextStyle(fontFamily = SystemSans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
     /** Mono status words in lists. */
-    val MonoStatus = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
+    val MonoStatus = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
 }
 
 /** Signal Dark or Signal Light, following the device's dark-mode setting. */
@@ -369,13 +364,3 @@ val ConsoleError: Color
 val ConsoleDim: Color
     @Composable @ReadOnlyComposable get() = CtrlColors.Dark.muted
 
-/**
- * Instrument Sans at [weight], from the one variable font file (300 to 700): one file covers every weight the
- * app uses, instead of a separate file for each.
- */
-@OptIn(ExperimentalTextApi::class)
-private fun instrumentSansFont(weight: Int) = Font(
-    R.font.instrument_sans,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)

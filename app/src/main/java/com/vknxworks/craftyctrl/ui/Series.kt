@@ -47,7 +47,7 @@ import com.vknxworks.craftyctrl.ui.theme.LocalStatusColors
 fun ProfileButton(username: String?, onClick: () -> Unit) = CtrlAvatar(username, onClick)
 
 /**
- * Screen header: a mono label over a big Instrument Sans title and one mono line of context, with action
+ * Screen header: a mono label over a big system-font title and one mono line of context, with action
  * buttons on the right. [icon] is kept for older call sites; Signal headers have no icon tile.
  */
 @Composable
@@ -63,7 +63,7 @@ fun CtrlHeader(
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (label != null) CtrlLabel(label)
-            Text(title, style = CtrlType.Display, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = CtrlType.MonoSmall, color = subtitleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
