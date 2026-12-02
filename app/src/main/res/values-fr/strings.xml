@@ -1092,4 +1092,7 @@
     <string name="backup_change_players">Alertes joueurs : %1$s serveurs devient %2$s serveurs</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de CraftyCtrl</string>
     <string name="lock_reset_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer votre identité</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

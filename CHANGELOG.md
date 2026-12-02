@@ -3,6 +3,21 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.17.0] - 2026-12-02
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+
+- **Colour from wallpaper.** A new switch in Settings, "Colour from wallpaper", lets CraftyCtrl use your wallpaper's colour (Material You) as its accent instead of its own, for the glow, switches, highlights and anything else in the accent colour. It's off by default; black, white and the rest of the look stay the same.
+
+### Changed
+
+- **No more boxes.** Lists, settings groups, cards and stat tiles no longer sit in grey boxes: everything is straight on the background, separated by spacing and thin lines, like AdCtrl.
+- **The big card at the top is no longer a coloured box.** Its big number and text now sit straight on the background in white (black in light mode), with the accent kept for highlights.
+- **A simpler header.** The top of each tab shows "CraftyCtrl" small and grey instead of the capitalised wordmark.
+- **A server's page opens on a glowing ring.** The players online (or the CPU load when the player count isn't known) is now a big number inside a ring that fills to match, like the ring in AdCtrl. The CPU history bars are still under it.
+
 ## [2.16.0] - 2026-12-02
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

@@ -127,16 +127,7 @@ val CtrlBottomBarSpace: Dp = 100.dp
 /** "CRAFTY/CTRL" with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    Text(
-        buildAnnotatedString {
-            append(name.uppercase())
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.Text,
-        modifier = modifier,
-    )
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 /** Section label: JetBrains Mono 11, upper case, wide tracking, muted. */
@@ -289,9 +280,9 @@ fun CtrlCard(
         }
     }
     if (onClick != null) {
-        Card(onClick = onClick, shape = CardShape, colors = colors, border = CtrlCardBorder, modifier = modifier.fillMaxWidth()) { body() }
+        Card(onClick = onClick, shape = CardShape, colors = colors, border = null, modifier = modifier.fillMaxWidth()) { body() }
     } else {
-        Card(shape = CardShape, colors = colors, border = CtrlCardBorder, modifier = modifier.fillMaxWidth()) { body() }
+        Card(shape = CardShape, colors = colors, border = null, modifier = modifier.fillMaxWidth()) { body() }
     }
 }
 
@@ -307,14 +298,14 @@ fun CtrlHeroCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier.fillMaxWidth().clip(HeroShape).background(CtrlColors.Accent).padding(18.dp),
+        modifier.fillMaxWidth().clip(HeroShape).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        CompositionLocalProvider(LocalContentColor provides CtrlColors.OnAccent) {
+        CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label.uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.OnAccent, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (trailingLabel != null) {
-                    Text(trailingLabel.uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp), color = CtrlColors.OnAccent, maxLines = 1)
+                    Text(trailingLabel, style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp), color = CtrlColors.Text, maxLines = 1)
                 }
             }
             content()
@@ -338,7 +329,7 @@ fun HeroNumber(value: String, unit: String? = null, color: Color = LocalContentC
 
 /** Hero bar sparkline: the newest few bars at full strength. */
 @Composable
-fun HeroBars(values: List<Float>, max: Float = 100f, modifier: Modifier = Modifier, color: Color = CtrlColors.OnAccent, count: Int = 24) {
+fun HeroBars(values: List<Float>, max: Float = 100f, modifier: Modifier = Modifier, color: Color = CtrlColors.Text, count: Int = 24) {
     val shown = values.takeLast(count)
     Row(modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
         repeat(count - shown.size) { Box(Modifier.weight(1f).fillMaxHeight(0.06f).clip(RoundedCornerShape(2.dp)).background(color.copy(alpha = 0.18f))) }
@@ -362,7 +353,7 @@ fun CtrlMetricCard(
     caption: String? = null,
 ) {
     Column(
-        modifier.clip(CardShape).background(CtrlColors.Surface).border(CtrlCardBorder, CardShape).padding(16.dp),
+        modifier.clip(CardShape).padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         CtrlLabel(label)

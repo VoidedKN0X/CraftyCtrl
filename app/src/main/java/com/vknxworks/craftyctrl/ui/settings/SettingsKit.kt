@@ -71,13 +71,13 @@ fun Group(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = gutter, vertical = 8.dp)) {
         if (title != null) {
-            CtrlLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 8.dp))
         }
         Surface(
             shape = RoundedCornerShape(22.dp),
-            color = CtrlColors.Surface,
+            color = Color.Transparent,
             contentColor = CtrlColors.Text,
-            border = CtrlCardBorder,
+            border = null,
             modifier = Modifier.fillMaxWidth(),
         ) {
             // Every row draws a divider along its top; shifting the rows up 1 dp inside the clipped card
@@ -96,7 +96,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
             )
         }
     }

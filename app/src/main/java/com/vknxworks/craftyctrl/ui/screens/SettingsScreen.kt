@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.PulseAccent
 import com.vknxworks.craftyctrl.ui.components.CtrlTopBar
 import com.vknxworks.craftyctrl.ui.components.CtrlBackButton
 import android.annotation.SuppressLint
@@ -240,6 +241,14 @@ fun SettingsScreen(api: com.vknxworks.craftyctrl.data.CraftyApi, onBack: () -> U
 
             PlayerAlertSettings(api = api, alertsOn = alerts && canNotify)
 
+            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+                GroupSwitch(
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+                    checked = PulseAccent.enabled,
+                    onChange = { PulseAccent.set(it) },
+                )
+            }
             Group(
                 stringResource(R.string.group_privacy),
                 footer = stringResource(R.string.privacy_footer) +

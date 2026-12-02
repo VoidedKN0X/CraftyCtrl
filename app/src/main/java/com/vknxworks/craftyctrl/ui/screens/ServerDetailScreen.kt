@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.theme.CtrlHeroRing
 import com.vknxworks.craftyctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.craftyctrl.ui.components.CtrlBottomBarSpace
 import com.vknxworks.craftyctrl.ui.components.CtrlHeroCard
@@ -653,10 +654,21 @@ private fun StatusHero(s: ServerStats, cpuSamples: List<Float>) {
                 label = s.state.label + " · " + if (showPlayers) stringResource(R.string.players) else "CPU",
                 trailingLabel = detail,
             ) {
-                if (showPlayers) {
-                    HeroNumber("${s.online ?: 0}", unit = s.max?.takeIf { it > 0 }?.let { " / $it" })
+                // Pulse: players online (or the CPU load) as one glowing ring with the number inside.
+                val ringFraction = if (showPlayers) {
+                    val max = s.max ?: 0
+                    if (max > 0) (s.online ?: 0).toFloat() / max else 0f
                 } else {
-                    HeroNumber(s.cpu?.let { "%.0f".format(it) } ?: "—", unit = if (s.cpu != null) "%" else null)
+                    ((s.cpu ?: 0.0) / 100.0).toFloat()
+                }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CtrlHeroRing(ringFraction) {
+                        if (showPlayers) {
+                            HeroNumber("${s.online ?: 0}", unit = s.max?.takeIf { it > 0 }?.let { " / $it" })
+                        } else {
+                            HeroNumber(s.cpu?.let { "%.0f".format(it) } ?: "—", unit = if (s.cpu != null) "%" else null)
+                        }
+                    }
                 }
                 if (cpuSamples.size >= 2) HeroBars(cpuSamples)
                 s.description?.let {

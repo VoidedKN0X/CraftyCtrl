@@ -61,10 +61,10 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
  * The other colours follow the device's dark or light setting.
  */
 object CtrlColors {
-    val Accent = Color(0xFF34D399)
+    val Accent get() = PulseAccent.fill(Color(0xFF34D399))
     val OnAccent = Color(0xFF000000)
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         background = Color(0xFF000000),
         surface = Color(0xFF111215),
@@ -84,7 +84,7 @@ object CtrlColors {
         accentText = Accent,
     )
 
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
@@ -101,7 +101,7 @@ object CtrlColors {
         error = Color(0xFFD12B4A),
         onError = Color(0xFFFFFFFF),
         warn = Color(0xFFAD7400),
-        accentText = Color(0xFF0B7A5C),
+        accentText = PulseAccent.ink(Color(0xFF0B7A5C)),
     )
 
     private val p: CtrlPalette @Composable @ReadOnlyComposable get() = LocalCtrlColors.current
@@ -333,6 +333,8 @@ object CtrlType {
 /** Signal Dark or Signal Light, following the device's dark-mode setting. */
 @Composable
 fun CraftyTheme(content: @Composable () -> Unit) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val dark = isSystemInDarkTheme()
     CompositionLocalProvider(
         LocalCtrlColors provides if (dark) CtrlColors.Dark else CtrlColors.Light,
