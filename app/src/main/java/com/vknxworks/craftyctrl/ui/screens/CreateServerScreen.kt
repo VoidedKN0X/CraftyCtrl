@@ -269,7 +269,7 @@ fun CreateServerScreen(
     BackHandler(enabled = busy) {}
 
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {

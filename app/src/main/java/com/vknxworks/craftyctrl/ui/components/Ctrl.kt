@@ -300,7 +300,7 @@ fun CtrlHeroCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier.fillMaxWidth().clip(HeroShape).padding(vertical = 8.dp),
+        modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) {
