@@ -255,8 +255,8 @@ private fun signalScheme(c: CtrlPalette) = if (c.isDark) {
     )
 }
 
-private val DarkScheme = signalScheme(CtrlColors.Dark)
-private val LightScheme = signalScheme(CtrlColors.Light)
+private val DarkScheme get() = signalScheme(CtrlColors.Dark)
+private val LightScheme get() = signalScheme(CtrlColors.Light)
 
 // Text fields and menus 16, chips and badges 10, cards 22, dialogs, sheets and hero cards 26.
 private val SignalShapes = Shapes(
