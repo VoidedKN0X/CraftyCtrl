@@ -251,6 +251,12 @@ fun SettingsScreen(api: com.vknxworks.craftyctrl.data.CraftyApi, onBack: () -> U
                     checked = PulseAccent.enabled,
                     onChange = { PulseAccent.set(it) },
                 )
+                GroupSwitch(
+                    androidx.compose.ui.res.stringResource(R.string.island_reduce_transparency),
+                    androidx.compose.ui.res.stringResource(R.string.island_reduce_transparency_subtitle),
+                    checked = PulseAccent.reduceTransparency,
+                    onChange = { PulseAccent.changeReduceTransparency(it) },
+                )
             }
             Group(
                 stringResource(R.string.group_privacy),

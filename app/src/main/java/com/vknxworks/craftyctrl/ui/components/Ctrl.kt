@@ -1,6 +1,13 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.craftyctrl.ui.components
+import com.vknxworks.craftyctrl.ui.theme.IslandShapes
+import com.vknxworks.craftyctrl.ui.theme.glass
+import com.vknxworks.craftyctrl.ui.theme.glassBarFill
+import com.vknxworks.craftyctrl.ui.theme.islandToggle
+import com.vknxworks.craftyctrl.ui.theme.islandTrack
+import com.vknxworks.craftyctrl.ui.theme.islandBar
+import com.vknxworks.craftyctrl.ui.theme.islandInset
 
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import androidx.compose.ui.draw.shadow
@@ -274,17 +281,17 @@ fun CtrlCard(
     padding: Dp = 16.dp,
     content: @Composable () -> Unit,
 ) {
-    val colors = CardDefaults.cardColors(containerColor = CtrlColors.Surface, contentColor = CtrlColors.Text)
+    val colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = CtrlColors.Text)
     val body: @Composable () -> Unit = {
-        Column(Modifier.padding(padding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(padding).islandInset(padding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (title != null) CtrlLabel(title)
             content()
         }
     }
     if (onClick != null) {
-        Card(onClick = onClick, shape = CardShape, colors = colors, border = null, modifier = modifier.fillMaxWidth()) { body() }
+        Card(onClick = onClick, shape = IslandShapes.Island, colors = colors, border = null, modifier = modifier.fillMaxWidth().glass()) { body() }
     } else {
-        Card(shape = CardShape, colors = colors, border = null, modifier = modifier.fillMaxWidth()) { body() }
+        Card(shape = IslandShapes.Island, colors = colors, border = null, modifier = modifier.fillMaxWidth().glass()) { body() }
     }
 }
 
@@ -470,13 +477,13 @@ fun CtrlBottomBar(
                             state = hazeState,
                             style = HazeStyle(
                                 backgroundColor = CtrlColors.Background,
-                                tints = listOf(HazeTint(PulseColors.Bar)),
+                                tints = listOf(HazeTint(glassBarFill)),
                                 blurRadius = 20.dp,
                                 noiseFactor = 0f,
                             ),
                         )
                     } else {
-                        Modifier.background(PulseColors.Bar)
+                        Modifier.islandBar(shape)
                     },
                 )
                 .padding(horizontal = 6.dp),
@@ -485,8 +492,8 @@ fun CtrlBottomBar(
         ) {
             tabs.forEach { t ->
                 val isSel = t.index == selected
-                val bg by animateColorAsState(if (isSel) PulseColors.Strong else Color.Transparent, label = "tabBg")
-                val tint by animateColorAsState(if (isSel) PulseColors.OnStrong else CtrlColors.Muted, label = "tabTint")
+                val bg by animateColorAsState(if (isSel) PulseColors.TabFill else Color.Transparent, label = "tabBg")
+                val tint by animateColorAsState(if (isSel) PulseColors.TabInk else CtrlColors.Muted, label = "tabTint")
                 val src = remember { MutableInteractionSource() }
                 Row(
                     Modifier
@@ -505,7 +512,7 @@ fun CtrlBottomBar(
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     BadgedBox(badge = {
-                        if (t.badge > 0) Badge(containerColor = CtrlColors.Error, contentColor = PulseColors.OnStrong) { Text(if (t.badge > 99) "99+" else "${t.badge}") }
+                        if (t.badge > 0) Badge(containerColor = CtrlColors.Error, contentColor = PulseColors.TabInk) { Text(if (t.badge > 99) "99+" else "${t.badge}") }
                     }) {
                         Icon(t.icon, null, Modifier.size(if (isSel) 18.dp else 20.dp), tint = tint)
                     }
@@ -542,13 +549,13 @@ fun CtrlSwitch(
 ) {
     val knobX by animateDpAsState(if (checked) 20.dp else 0.dp, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium), label = "knob")
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.Inactive, label = "knobColor")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.Inactive, label = "knobColor")
     Box(
         modifier
             .minimumInteractiveComponentSize()
             .then(
                 if (onCheckedChange != null) {
-                    Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                    Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = islandToggle(onCheckedChange))
                 } else {
                     Modifier
                 },
@@ -560,7 +567,7 @@ fun CtrlSwitch(
                 .size(52.dp, 32.dp)
                 .alpha(if (enabled) 1f else 0.4f)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(track)
+                .islandTrack(checked, track)
                 .padding(4.dp),
         ) {
             Box(Modifier.offset(x = knobX).size(24.dp).clip(RoundedCornerShape(percent = 50)).background(knob))

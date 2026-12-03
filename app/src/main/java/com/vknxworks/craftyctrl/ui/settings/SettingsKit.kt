@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.craftyctrl.ui.settings
+import com.vknxworks.craftyctrl.ui.theme.glass
 
 import com.vknxworks.craftyctrl.ui.theme.PulseColors
 import androidx.compose.foundation.layout.height
@@ -79,7 +80,7 @@ fun Group(
             color = Color.Transparent,
             contentColor = CtrlColors.Text,
             border = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)),
         ) {
             // Every row draws a divider along its top; shifting the rows up 1 dp inside the clipped card
             // hides the first one, so dividers only appear between rows.
