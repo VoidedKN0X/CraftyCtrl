@@ -3,6 +3,16 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.22.0] - 2026-12-04
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+- **A hidden easter egg.** Tap a server's name 7 times for a Creeper surprise, and restarting a server shows "Ssss… 💥".
+
+### Changed
+- **System fonts only.** The app no longer bundles its own fonts: numbers, IDs and other fixed-width text now use your phone's built-in monospace font, and everything else uses the system font as before. The app is a little smaller too.
+
 ## [2.21.0] - 2026-12-04
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

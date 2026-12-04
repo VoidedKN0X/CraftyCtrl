@@ -1,6 +1,9 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.vknxworks.craftyctrl.ui.screens
+import com.vknxworks.craftyctrl.ui.theme.secretTaps
+import com.vknxworks.craftyctrl.ui.theme.EggKind
+import com.vknxworks.craftyctrl.ui.theme.rememberEgg
 
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.theme.CtrlHeroRing
@@ -262,6 +265,7 @@ fun ServerDetailScreen(
         }
     }
 
+    val creeperEgg = rememberEgg()
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
@@ -273,6 +277,8 @@ fun ServerDetailScreen(
                     Column {
                         Text(
                             serverName.ifBlank { stringResource(R.string.server) },
+                            // Easter egg: tap the server's name seven times.
+                            modifier = Modifier.secretTaps { creeperEgg.fire(null, EggKind.Creeper) },
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -745,6 +751,10 @@ private fun memoryText(s: ServerStats): String {
 
 @Composable
 private fun PowerControls(state: ServerState?, pending: PowerAction?, onAction: (PowerAction) -> Unit) {
+    // Easter egg: a restart hisses like a creeper.
+    val egg = rememberEgg()
+    val hiss = stringResource(R.string.egg_creeper)
+    LaunchedEffect(pending) { if (pending == PowerAction.RESTART) egg.fire(hiss, EggKind.Note) }
     val live = state == ServerState.RUNNING || state == ServerState.STARTING
     val idle = pending == null
     when {
