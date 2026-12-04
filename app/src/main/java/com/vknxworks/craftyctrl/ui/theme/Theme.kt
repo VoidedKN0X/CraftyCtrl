@@ -64,7 +64,15 @@ object CtrlColors {
     val Accent get() = PulseAccent.fill(Color(0xFF34D399))
     val OnAccent = Color(0xFF000000)
 
-    val Dark get() = CtrlPalette(
+    /** The app's own colour: the seed of every tone when wallpaper colours are off or unavailable. */
+    private val TonalSeed = Color(0xFF34D399)
+
+    /** Ctrl Tonal: the palettes below with their tones from the wallpaper (or [TonalSeed]). */
+    val Dark: CtrlPalette get() = BaseDark.withTonal(PulseAccent.tonal(TonalSeed, true))
+
+    val Light: CtrlPalette get() = BaseLight.withTonal(PulseAccent.tonal(TonalSeed, false))
+
+    private val BaseDark get() = CtrlPalette(
         isDark = true,
         background = Color(0xFF000000),
         surface = Color(0xFF111215),
@@ -84,7 +92,7 @@ object CtrlColors {
         accentText = Accent,
     )
 
-    val Light get() = CtrlPalette(
+    private val BaseLight get() = CtrlPalette(
         isDark = false,
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
@@ -364,3 +372,15 @@ val ConsoleError: Color
 val ConsoleDim: Color
     @Composable @ReadOnlyComposable get() = CtrlColors.Dark.muted
 
+/** Ctrl Tonal: a palette with its backgrounds, text, accent text and controls taken from [t]. */
+private fun CtrlPalette.withTonal(t: Tonal) = copy(
+    background = t.background,
+    surface = t.surface,
+    raised = t.raised,
+    track = t.raised,
+    divider = t.raised,
+    pinEmpty = t.highest,
+    text = t.text,
+    muted = t.muted,
+    accentText = t.primary,
+)
