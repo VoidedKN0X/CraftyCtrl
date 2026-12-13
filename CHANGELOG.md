@@ -3,6 +3,11 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [Unreleased]
+
+### Documentation
+- README: the Ctrl series table now lists DiagCtrl, the new offline phone test and report app. Docs only; the app itself is unchanged.
+
 ## [2.22.0] - 2026-12-04
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
