@@ -2,6 +2,8 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -368,9 +370,17 @@ private fun HostTab(vm: ServerListViewModel, host: String, bottomPadding: Dp, us
             )
         }
         if (h == null) {
-            Box(Modifier.fillMaxSize().padding(bottom = bottomPadding), Alignment.Center) {
-                if (vm.hostError != null) EmptyState(stringResource(R.string.host_stats_unavailable), vm.hostError!!, icon = Icons.Outlined.Memory)
-                else CircularProgressIndicator()
+            // Scrolls when large text doesn't fit the message above the tab bar.
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = bottomPadding)) {
+                val minHeight = maxHeight
+                Box(
+                    Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .heightIn(min = minHeight),
+                    Alignment.Center,
+                ) {
+                    if (vm.hostError != null) EmptyState(stringResource(R.string.host_stats_unavailable), vm.hostError!!, icon = Icons.Outlined.Memory)
+                    else CircularProgressIndicator()
+                }
             }
             return@Column
         }

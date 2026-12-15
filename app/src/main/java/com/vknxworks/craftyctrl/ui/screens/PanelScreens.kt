@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.components.NoAutofillSave
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -209,6 +210,8 @@ private fun UserEditor(vm: UsersViewModel, d: UserDraft, existing: PanelUser?) {
     CtrlSheet(onDismissRequest = { vm.closeEditor() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         // A password is typed here: no screenshots while the editor is open.
         SecureScreen()
+        // Another user's password isn't yours to save: no "save password?" from an autofill service.
+        NoAutofillSave()
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp),
         ) {

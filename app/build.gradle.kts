@@ -73,6 +73,11 @@ android {
                 signingConfigs.getByName("debug")
             }
         }
+        // Debug builds install next to the released app (for testing on a phone that has it); release is unchanged.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
     }
 
     compileOptions {

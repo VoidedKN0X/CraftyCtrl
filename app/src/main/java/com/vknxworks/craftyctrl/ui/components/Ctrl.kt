@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.craftyctrl.ui.components
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.vknxworks.craftyctrl.ui.theme.IslandShapes
 import com.vknxworks.craftyctrl.ui.theme.glass
 import com.vknxworks.craftyctrl.ui.theme.glassBarFill
@@ -496,7 +498,9 @@ fun CtrlBottomBar(
                 val tint by animateColorAsState(if (isSel) PulseColors.TabInk else CtrlColors.Muted, label = "tabTint")
                 val src = remember { MutableInteractionSource() }
                 Row(
-                    Modifier
+                    // The selected tab's label gives way first (big fonts, display size, long translations): the
+                    // other tabs keep their 48 dp and are never squeezed out of the bar.
+                    (if (isSel) Modifier.weight(1f, fill = false) else Modifier)
                         .then(if (isSel) Modifier else Modifier.width(48.dp))
                         .height(48.dp)
                         .pressScale(src, 0.9f)
@@ -516,18 +520,7 @@ fun CtrlBottomBar(
                     }) {
                         Icon(t.icon, null, Modifier.size(if (isSel) 18.dp else 20.dp), tint = tint)
                     }
-                    if (isSel) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            t.label,
-                            fontFamily = SystemSans,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = tint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    if (isSel) TabLabel(t.label, androidx.compose.ui.text.TextStyle(fontFamily = SystemSans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold), tint)
                 }
             }
         }
@@ -800,4 +793,25 @@ fun ExposedDropdownMenuBoxScope.CtrlExposedDropdownMenu(
         border = BorderStroke(1.dp, CtrlColors.CardBorder),
         content = content,
     )
+}
+
+/**
+ * The selected tab's name next to its icon, only when it fits whole in the room the bar has left (large text,
+ * display size, long translations): a cut-off "Cal…" helps nobody, and the other tabs keep their 48 dp. Decided on
+ * every layout, so it comes back as soon as there's room again.
+ */
+@Composable
+private fun TabLabel(label: String, style: androidx.compose.ui.text.TextStyle, color: Color) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+        val width = measurer.measure(label, style, maxLines = 1, softWrap = false).size.width
+        if (gap + width <= constraints.maxWidth) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(8.dp))
+                Text(label, style = style, color = color, maxLines = 1, softWrap = false)
+            }
+        }
+        // Not shown: the tab itself already carries its name for TalkBack.
+    }
 }

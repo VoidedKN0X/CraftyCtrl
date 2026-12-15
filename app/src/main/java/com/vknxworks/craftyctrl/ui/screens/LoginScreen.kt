@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.components.NoAutofillSave
 import com.vknxworks.craftyctrl.ui.components.CtrlButton
 import com.vknxworks.craftyctrl.ui.components.CtrlTextField
 import androidx.compose.foundation.Image
@@ -221,6 +222,8 @@ fun LoginScreen(vm: SessionViewModel, adding: Boolean = false) {
 
             when (mode) {
                 AuthMode.API_KEY -> {
+                    // An API key isn't a login: no "save password?" from another autofill service.
+                    NoAutofillSave()
                     CtrlTextField(
                         value = apiKey,
                         onValueChange = { apiKey = it },

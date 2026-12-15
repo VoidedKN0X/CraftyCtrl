@@ -1,5 +1,10 @@
 package com.vknxworks.craftyctrl
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
 import com.vknxworks.craftyctrl.ui.theme.PulseStatusBarHost
 import com.vknxworks.craftyctrl.ui.theme.LocalCtrlColors
 import com.vknxworks.craftyctrl.ui.lock.findFragmentActivity
@@ -154,14 +159,14 @@ private fun AppRoot(
         }
     }
     if (session == null) {
-        LoginScreen(sessionVm)
+        Box(Modifier.fillMaxSize().windowInsetsPadding(sideInsets())) { LoginScreen(sessionVm) }
         return
     }
 
     // The app keeps running underneath the lock, so open screens and unsaved edits survive it.
     // While locked, the screens underneath are hidden from accessibility services and screen readers.
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().then(if (lockVm.locked) Modifier.clearAndSetSemantics {} else Modifier)) {
+        Box(Modifier.fillMaxSize().windowInsetsPadding(sideInsets()).then(if (lockVm.locked) Modifier.clearAndSetSemantics {} else Modifier)) {
             // Adding another panel: the sign-in form, with the lock still on top of it like any other screen.
             if (sessionVm.addingPanel) {
                 androidx.activity.compose.BackHandler { sessionVm.cancelAddPanel() }
@@ -358,3 +363,12 @@ private fun NavHostController.go(from: NavBackStackEntry, route: String) {
     if (!from.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
     navigate(route)
 }
+
+/**
+ * Sideways, the navigation buttons and the camera cutout sit at the left or right edge: the screens keep clear of
+ * them (the window background still runs edge to edge).
+ */
+@Composable
+private fun sideInsets(): androidx.compose.foundation.layout.WindowInsets =
+    androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)
+        .only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)

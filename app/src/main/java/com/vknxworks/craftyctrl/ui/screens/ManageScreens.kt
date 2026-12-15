@@ -2,6 +2,7 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import com.vknxworks.craftyctrl.ui.components.NoAutofillSave
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.components.CtrlExposedDropdownMenu
 import com.vknxworks.craftyctrl.ui.components.CtrlTopBar
@@ -245,6 +246,8 @@ private fun PropertyRow(def: PropDef, value: String, inFile: Boolean, changed: B
                         )
                     }
                     PropKind.SECRET -> {
+                        // A server secret (like an RCON password) isn't your login: no "save password?" prompt.
+                        NoAutofillSave()
                         var show by remember { mutableStateOf(false) }
                         CtrlTextField(
                             value = value,
