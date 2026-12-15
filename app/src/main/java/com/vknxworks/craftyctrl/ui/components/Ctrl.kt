@@ -128,8 +128,8 @@ private val SheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 val CtrlCardBorder: BorderStroke
     @Composable @ReadOnlyComposable get() = BorderStroke(1.dp, CtrlColors.CardBorder)
 
-/** Room the floating bottom bar takes above the navigation bar (64 bar + 28 margin + a little air). */
-val CtrlBottomBarSpace: Dp = 100.dp
+/** Room the floating bottom bar takes above the navigation bar (64 bar + 12 margin + a little air). */
+val CtrlBottomBarSpace: Dp = 84.dp
 
 // ---------------------------------------------------------------- text
 
@@ -444,7 +444,7 @@ fun CtrlListRow(
 // ---------------------------------------------------------------- bottom bar
 
 /**
- * Floating bottom bar: 64 dp tall, 20 dp from the sides and 28 dp above the navigation bar, 22 dp corners,
+ * Floating bottom bar: 64 dp tall, 20 dp from the sides and 12 dp above the navigation bar, 22 dp corners,
  * the surface colour at 92 %, 1 dp border. The selected tab is an accent rounded rectangle with icon and
  * label; the others are icons only.
  */
@@ -462,7 +462,7 @@ fun CtrlBottomBar(
         modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Row(
