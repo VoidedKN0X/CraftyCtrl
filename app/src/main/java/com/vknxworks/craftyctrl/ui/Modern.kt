@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,7 +81,7 @@ fun RingGauge(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleMedium.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, stepSize = 1.sp),
             )
         }
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -104,7 +105,7 @@ fun PillTabs(tabs: List<PillTab>, selected: Int, onSelect: (Int) -> Unit, modifi
             androidx.compose.material3.Tab(
                 selected = i == selected,
                 onClick = { onSelect(i) },
-                text = { Text(tab.title, maxLines = 1) },
+                text = { Text(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 icon = { Icon(tab.icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
                 selectedContentColor = com.vknxworks.craftyctrl.ui.theme.CtrlColors.AccentText,
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -145,9 +146,9 @@ fun Caption(text: String, modifier: Modifier = Modifier) {
 fun BigMetric(label: String, value: String, sub: String? = null, modifier: Modifier = Modifier, bar: Float? = null) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Caption(label)
-        Text(value, style = com.vknxworks.craftyctrl.ui.theme.CtrlType.Metric, maxLines = 1)
+        Text(value, style = com.vknxworks.craftyctrl.ui.theme.CtrlType.Metric, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.vknxworks.craftyctrl.ui.theme.CtrlType.Metric.fontSize * 0.6f, maxFontSize = com.vknxworks.craftyctrl.ui.theme.CtrlType.Metric.fontSize, stepSize = 1.sp))
         bar?.let { HairBar(it) }
-        sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+        sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }
 
@@ -157,7 +158,7 @@ fun DetailRow(label: String, value: String) {
     Column {
         Row(Modifier.fillMaxWidth().padding(vertical = 11.dp)) {
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text(value, style = MaterialTheme.typography.bodyMedium, fontFamily = Mono, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.bodyMedium, fontFamily = Mono, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.bodyMedium.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.bodyMedium.fontSize, stepSize = 1.sp))
         }
         HorizontalDivider(color = com.vknxworks.craftyctrl.ui.theme.CtrlColors.Divider)
     }

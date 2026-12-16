@@ -140,7 +140,7 @@ val CtrlBottomBarSpace: Dp = 84.dp
 /** "CRAFTY/CTRL" with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Section label: JetBrains Mono 11, upper case, wide tracking, muted. */
@@ -318,7 +318,7 @@ fun CtrlHeroCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label, style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (trailingLabel != null) {
-                    Text(trailingLabel, style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp), color = CtrlColors.Text, maxLines = 1)
+                    Text(trailingLabel, style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             content()
@@ -336,7 +336,7 @@ fun HeroNumber(value: String, unit: String? = null, color: Color = LocalContentC
         },
         style = CtrlType.Hero,
         color = color,
-        maxLines = 1,
+        maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Hero.fontSize * 0.6f, maxFontSize = CtrlType.Hero.fontSize, stepSize = 1.sp),
     )
 }
 
@@ -444,7 +444,7 @@ fun CtrlListRow(
                 }
             }
             if (status != null) {
-                Text(status.uppercase(), style = CtrlType.MonoStatus, color = statusColor, maxLines = 1)
+                Text(status.uppercase(), style = CtrlType.MonoStatus, color = statusColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 StatusSquare(statusColor)
             }
         }

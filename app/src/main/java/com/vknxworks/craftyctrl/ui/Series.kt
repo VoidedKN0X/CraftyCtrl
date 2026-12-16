@@ -86,7 +86,7 @@ fun CtrlCard(
 fun BigStat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CtrlLabel(label)
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, color = CtrlColors.Text)
+        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.headlineSmall.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.headlineSmall.fontSize, stepSize = 1.sp), color = CtrlColors.Text)
     }
 }
 
@@ -121,7 +121,7 @@ fun Meter(label: String, percent: Double?, detail: String? = null) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1)
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(detail ?: "%.0f %%".format(p), style = CtrlType.MonoSmall, color = CtrlColors.Muted)
         }
         CtrlProgress((p / 100).toFloat(), color = color)

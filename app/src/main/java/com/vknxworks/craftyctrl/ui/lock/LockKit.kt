@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.vknxworks.craftyctrl.ui.components.CtrlButton
@@ -352,7 +353,7 @@ fun PinPadScreen(
                         }
                     } else {
                         OutlineKey(confirmLabel, enabled && showConfirm, Modifier.weight(1f), onConfirm) {
-                            Text(confirmLabel, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(confirmLabel, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp, stepSize = 1.sp))
                         }
                     }
                     DigitKey("0", enabled, Modifier.weight(1f)) {
