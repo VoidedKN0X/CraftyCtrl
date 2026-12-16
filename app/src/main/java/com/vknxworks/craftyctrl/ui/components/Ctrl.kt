@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -87,6 +88,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -368,16 +370,22 @@ fun CtrlMetricCard(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         CtrlLabel(label)
-        Text(
-            buildAnnotatedString {
-                append(value)
-                if (unit != null) withStyle(SpanStyle(fontSize = 14.sp, color = CtrlColors.Muted, letterSpacing = 0.sp)) { append(unit) }
-            },
-            style = CtrlType.Metric,
-            color = CtrlColors.Text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // The number gets smaller before anything is cut off: "540.0 GB / 1.0 TB" in a half-width card read
+        // "540.0 GB / 1…". The line keeps the full size's height, so two cards side by side stay level.
+        Box(Modifier.fillMaxWidth().height(with(LocalDensity.current) { CtrlType.Metric.lineHeight.toDp() }), contentAlignment = Alignment.BottomStart) {
+            Text(
+                buildAnnotatedString {
+                    append(value)
+                    if (unit != null) withStyle(SpanStyle(fontSize = 14.sp, color = CtrlColors.Muted, letterSpacing = 0.sp)) { append(unit) }
+                },
+                style = CtrlType.Metric,
+                color = CtrlColors.Text,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = CtrlType.Metric.fontSize, stepSize = 1.sp),
+            )
+        }
         if (fraction != null) CtrlProgress(fraction, color = barColor)
         if (caption != null) {
             Text(caption, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)

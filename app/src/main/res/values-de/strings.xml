@@ -572,7 +572,7 @@
     <string name="start_delay_seconds">Startverzögerung (Sekunden)</string>
     <string name="crash_detection">Absturzerkennung</string>
     <string name="crafty_restarts_the_server_if_it">Crafty startet den Server neu, wenn er abstürzt.</string>
-    <string name="memory">Speicher</string>
+    <string name="memory">Arbeitsspeicher</string>
     <string name="min_mb">Min. (MB)</string>
     <string name="max_mb">Max. (MB)</string>
     <string name="sets_xms_and_xmx_in_the">Setzt -Xms und -Xmx im Startbefehl. Starte den Server neu, um es zu übernehmen.</string>
@@ -724,7 +724,7 @@
     <string name="loading">Wird geladen…</string>
     <string name="host_stats_unavailable">Host-Statistiken nicht verfügbar</string>
     <string name="system">System</string>
-    <string name="storage">Speicher</string>
+    <string name="storage">Speicherplatz</string>
     <string name="x_free">%1$s frei</string>
     <string name="worlds">Welten</string>
     <string name="total">Gesamt</string>
