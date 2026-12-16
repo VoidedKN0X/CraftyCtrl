@@ -3,6 +3,16 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.22.2] - 2026-12-16
+
+Checked on a spare test phone with a debug build against a test panel before this release was published: signing in with an API key and a self-signed certificate, the server list, a server's page, the host page, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.
+
+### Changed
+- **Large text and display size:** both tabs in the tab bar keep their full size, and the selected tab shows its name only when it fits whole (otherwise just its icon).
+- **Landscape:** screens keep clear of side navigation buttons and the camera cutout on phones that have them at the side.
+- **The host page's error message** ("host stats unavailable") scrolls when large text doesn't fit it above the tab bar.
+- **Another app's autofill** (a password manager) no longer offers to save an API key, a server secret (like an RCON password) or another user's password as your login. Your panel sign-in can still be saved and filled.
+
 ## [2.22.1] - 2026-12-15
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
