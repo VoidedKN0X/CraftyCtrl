@@ -3,6 +3,7 @@
 package com.vknxworks.craftyctrl.ui.screens
 import com.vknxworks.craftyctrl.ui.TabReselect
 import com.vknxworks.craftyctrl.ui.ScrollToTopOnReselect
+import com.vknxworks.craftyctrl.ui.common.rememberOnScreen
 import com.vknxworks.craftyctrl.ui.theme.secretTaps
 import com.vknxworks.craftyctrl.ui.theme.EggKind
 import com.vknxworks.craftyctrl.ui.theme.rememberEgg
@@ -1656,8 +1657,10 @@ private fun RestoreDialog(
 @Composable
 private fun CountdownBanner(c: Countdown, onCancel: () -> Unit) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    val onScreen = rememberOnScreen()
     LaunchedEffect(c) {
         while (true) {
+            onScreen()
             now = System.currentTimeMillis()
             kotlinx.coroutines.delay(500)
         }

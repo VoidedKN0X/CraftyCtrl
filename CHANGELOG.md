@@ -3,6 +3,17 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.1] - 2026-12-23
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9 without a screen lock, against a stand-in panel with made-up servers: updating from 2.23.0 with the app lock on keeps the sign-in and the servers; a restart with a warning counts down, goes on counting after you leave the app and come back, and can be cancelled; both tabs, a server's page, and setting a PIN and unlocking with it. Not tried: the fingerprint prompt, because that phone has no screen lock, and the new Dutch word on a phone.
+
+### Fixed
+- **The countdown before a stop or restart** only redraws while it's on screen. The countdown itself goes on as before.
+- **Dutch:** a shorter word for compressed backups, so that it no longer breaks in the middle at large text sizes.
+
+### Behind the scenes
+- Newer AndroidX libraries (core, navigation, fragment, biometric).
+
 ## [2.23.0] - 2026-12-23
 
 Checked before this release was published: debug builds on a Samsung Galaxy S9 without a screen lock, against a stand-in panel with made-up servers. Updating from 2.22.2 with the app lock on kept the sign-in and the servers. A reset asked twice; closed right after confirming, no file of CraftyCtrl was left and the lock was off. After that only layouts changed: the buttons of a server and its backups were looked at in English, German, French and Dutch, at normal and the largest text size. Not tried: confirming with a phone's screen lock, and giving up a real push address.
