@@ -853,7 +853,7 @@
     <string name="backup_field_enabled">Aan</string>
     <string name="backup_field_location">Locatie</string>
     <string name="backup_field_keep">Bewaren</string>
-    <string name="backup_field_compressed">Gecomprimeerd</string>
+    <string name="backup_field_compressed">Compressie</string>
     <string name="backup_field_stops_server">Stopt de server</string>
     <string name="backup_field_command_before">Commando ervoor</string>
     <string name="backup_field_command_after">Commando erna</string>

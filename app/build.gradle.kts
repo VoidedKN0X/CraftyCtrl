@@ -111,14 +111,14 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
     implementation(composeBom)
 
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
-    implementation("androidx.navigation:navigation-compose:2.9.8")
-    implementation("androidx.fragment:fragment-ktx:1.8.6")
-    implementation("androidx.biometric:biometric:1.2.0-alpha05")
+    implementation("androidx.navigation:navigation-compose:2.10.2")
+    implementation("androidx.fragment:fragment-ktx:1.9.2")
+    implementation("androidx.biometric:biometric:1.4.0")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
