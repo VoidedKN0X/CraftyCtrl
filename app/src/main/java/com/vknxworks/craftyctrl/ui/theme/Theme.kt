@@ -339,7 +339,7 @@ fun CraftyTheme(content: @Composable () -> Unit) {
         LocalCtrlColors provides if (dark) CtrlColors.Dark else CtrlColors.Light,
         LocalStatusColors provides if (dark) DarkStatus else LightStatus,
     ) {
-        MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, shapes = SignalShapes, typography = SignalTypography, content = content)
+        MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, shapes = SignalShapes, typography = SignalTypography, content = { NoKeyboardLearning(content) })
     }
 }
 
@@ -380,3 +380,26 @@ private fun CtrlPalette.withTonal(t: Tonal) = copy(
     muted = t.muted,
     accentText = t.primary,
 )
+
+/**
+ * Asks the keyboard not to learn from anything typed in the app (EditorInfo's "no personalised learning" flag on
+ * every text field): what you type here don't come back later as suggestions in
+ * other apps and aren't synced by the keyboard's maker. Words the keyboard already knows are still suggested.
+ * It is a request: a keyboard can ignore it.
+ */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun NoKeyboardLearning(content: @Composable () -> Unit) {
+    androidx.compose.ui.platform.InterceptPlatformTextInput(
+        interceptor = { request, next ->
+            next.startInputMethod(
+                androidx.compose.ui.platform.PlatformTextInputMethodRequest { info ->
+                    request.createInputConnection(info).also {
+                        info.imeOptions = info.imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+                    }
+                },
+            )
+        },
+        content = content,
+    )
+}

@@ -34,8 +34,8 @@ android {
         applicationId = "com.vknxworks.craftyctrl"
         minSdk = 35
         targetSdk = 36
-        versionCode = 82
-        versionName = "2.22.2"
+        versionCode = 83
+        versionName = "2.23.0"
         // 64-bit ARM phones only (arm64-v8a), like every Ctrl app.
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -127,9 +127,10 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // Backdrop blur behind the floating tab bar, as in the other Ctrl apps.
-    implementation("dev.chrisbanes.haze:haze:1.6.0")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

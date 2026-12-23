@@ -22,11 +22,18 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import com.vknxworks.craftyctrl.ui.theme.CtrlColors
+import com.vknxworks.craftyctrl.ui.theme.PulseColors
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,13 +50,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 
 data class IslandTab(val index: Int, val icon: ImageVector, val label: String, val badge: Int = 0)
 
@@ -61,13 +65,67 @@ data class IslandTab(val index: Int, val icon: ImageVector, val label: String, v
 fun TabIsland(
     tabs: List<IslandTab>,
     selected: Int,
-    hazeState: HazeState,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    com.vknxworks.craftyctrl.ui.components.CtrlBottomBar(tabs, selected, onSelect, modifier, hazeState)
+    com.vknxworks.craftyctrl.ui.components.CtrlBottomBar(tabs, selected, onSelect, modifier)
 }
 
+
+/**
+ * From this width on the tabs sit in a rail at the side instead of the floating bar: tablets, unfolded foldables and
+ * phones held sideways, where a bar at the bottom would cover a good part of the little height there is. The same
+ * width as in every Ctrl app.
+ */
+val TabRailMinWidth = 600.dp
+
+/** The tabs as a side rail (see [TabRailMinWidth]); scrolls when the screen is too low for all of them. */
+@Composable
+fun TabRail(
+    tabs: List<IslandTab>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = LocalHapticFeedback.current
+    Box(modifier.fillMaxHeight().width(80.dp), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).selectableGroup().padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            tabs.forEach { t ->
+                val isSel = t.index == selected
+                NavigationRailItem(
+                    selected = isSel,
+                    onClick = {
+                        if (!isSel) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(t.index)
+                    },
+                    icon = {
+                        BadgedBox(badge = {
+                            if (t.badge > 0) Badge(containerColor = CtrlColors.Error, contentColor = PulseColors.TabInk) { Text(if (t.badge > 99) "99+" else "${t.badge}") }
+                        }) { Icon(t.icon, contentDescription = null) }
+                    },
+                    label = {
+                        // A longer name ("Statistieken") gets smaller instead of being cut.
+                        Text(
+                            t.label, Modifier.padding(horizontal = 4.dp), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize, stepSize = 0.5.sp),
+                        )
+                    },
+                    colors = NavigationRailItemDefaults.colors(
+                        selectedIconColor = CtrlColors.OnAccent,
+                        selectedTextColor = CtrlColors.Text,
+                        indicatorColor = CtrlColors.Accent,
+                        unselectedIconColor = CtrlColors.Muted,
+                        unselectedTextColor = CtrlColors.Muted,
+                    ),
+                )
+            }
+        }
+    }
+}
 
 /** Shrinks a little while pressed, springing back on release. */
 fun Modifier.pressScale(source: MutableInteractionSource, pressed: Float = 0.96f): Modifier = composed {

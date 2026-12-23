@@ -3,6 +3,35 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.0] - 2026-12-23
+
+Checked before this release was published: debug builds on a Samsung Galaxy S9 without a screen lock, against a stand-in panel with made-up servers. Updating from 2.22.2 with the app lock on kept the sign-in and the servers. A reset asked twice; closed right after confirming, no file of CraftyCtrl was left and the lock was off. After that only layouts changed: the buttons of a server and its backups were looked at in English, German, French and Dutch, at normal and the largest text size. Not tried: confirming with a phone's screen lock, and giving up a real push address.
+
+### Added
+- **Tap the tab you're on to go back to the top**: Servers and Host on the main page, and Overview, Stats, Files, Backups and Schedules on a server's page. On Console it jumps to the newest line and follows the log again. The side rail in landscape does the same.
+
+### Changed
+- **"Forgot PIN?" erases everything CraftyCtrl keeps on the phone:** the panel's address and your sign-in, confirmed certificates, server alerts, the push address and settings. Until now the push address and settings stayed behind. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start. With push on, the push address is also given up at ntfy.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
+- **The glowing ring on Servers and Overview** no longer needs a blur in every frame, and stays round in landscape.
+- **"New server" moved to the top of the Servers tab**, next to Broadcast. As a floating button it covered the RUNNING/STOPPED status of the servers that happened to be under it.
+- **German:** "Speicher" was used for both memory and storage. Memory is now "Arbeitsspeicher" and storage "Speicherplatz" everywhere.
+- **A new panel on plain HTTP outside your own network is refused.** CraftyCtrl connects without encryption only to an address on your own network or tailnet, so your password never crosses the internet unencrypted. A panel you signed in to earlier keeps working.
+
+### Fixed
+- **Landscape and tablets:** the tabs are a rail at the side and nothing floats over the content; the rail's labels keep a margin.
+- **Very large text:** Restart, Stop and Kill stand below each other, so their words are whole. In the server list the port moves to the second line instead of being cut to ":255…". At that size the totals beside memory and storage, long folder paths and some long rows are still cut with "…", and a long label on a backup can break in the middle.
+- **German and French at normal text size:** each button gets room for its longest word, and a name of two words uses two lines.
+- **Long values on the Host and Stats cards** wrap or end in "…" instead of being cut off.
+
+### Security and privacy
+- **The keyboard is asked not to learn** from what you type in CraftyCtrl (addresses, names, console commands).
+- **Releases are signed with APK Signature Scheme v3** as well as v2 (same key, so it installs as a normal update), and every build now checks the app's permission list, its libraries against known vulnerabilities, and that the app writes nothing to the system log.
+
+### How it's made
+- **Unit tests, run before every build:** the rule for when a stopped server alerts (two checks in a row, never for a restart), the push message format, size formats and the own-network address check. A release isn't built when one fails.
+- The build workflow only runs when the app itself changes, and a newer push replaces a build that is still running.
+
 ## [2.22.2] - 2026-12-16
 
 Checked on a spare test phone with a debug build against a test panel before this release was published: signing in with an API key and a self-signed certificate, the server list, a server's page, the host page, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.

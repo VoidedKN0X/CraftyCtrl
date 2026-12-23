@@ -7,6 +7,7 @@ class CraftyCtrlApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppStrings.context = this
+        com.vknxworks.craftyctrl.data.lock.Lock.finishReset(this)
         // The panels the user accepted plain HTTP for.
         com.vknxworks.craftyctrl.data.CleartextPolicy.init(this)
         // The self-signed certificates the user confirmed by fingerprint.

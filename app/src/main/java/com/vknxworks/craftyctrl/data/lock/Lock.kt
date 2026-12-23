@@ -7,6 +7,10 @@ import com.vknxworks.craftyctrl.data.CredentialStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Process-wide app lock state shared by the lock screen, Settings and the API client.
@@ -135,17 +139,29 @@ object Lock {
         deleteLegacyBiometricKey()
     }
 
-    /** "Forgot PIN?": the token can't be decrypted any more, so sign out, forget it all and turn the lock off. */
-    fun forgetEverything(context: Context) {
-        val settings = AppSettings(context)
-        settings.alertsEnabled = false
-        CredentialStore(context).wipe()
-        com.vknxworks.craftyctrl.data.CleartextPolicy.forgetAll()
-        com.vknxworks.craftyctrl.data.CertPins.forgetAll()
-        vault(context).disable()
-        settings.clearPin()
-        deleteLegacyBiometricKey()
-        liveToken = null
+    private val resetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
+     * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing changes on
+     * the panel.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
+     */
+    fun reset(context: Context) {
+        val app = context.applicationContext
+        resetScope.launch {
+            val vault = vault(app)
+            // The push address stops working before it's forgotten here.
+            vault.startReset(LockReset.ERASE)
+            runCatching { com.vknxworks.craftyctrl.push.Push.unregister(app) }
+            val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(app) }) { error("CraftyCtrl erases everything") }
+            if (!ok) LockReset.tellFailed(app)
+        }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset(context: Context) {
+        if (vault(context).unfinishedReset != null) reset(context)
     }
 
     /** Older versions used a separate Keystore key just to check the fingerprint. */

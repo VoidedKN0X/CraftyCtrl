@@ -1,6 +1,8 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.vknxworks.craftyctrl.ui.screens
+import com.vknxworks.craftyctrl.ui.TabReselect
+import com.vknxworks.craftyctrl.ui.ScrollToTopOnReselect
 import com.vknxworks.craftyctrl.ui.theme.secretTaps
 import com.vknxworks.craftyctrl.ui.theme.EggKind
 import com.vknxworks.craftyctrl.ui.theme.rememberEgg
@@ -137,9 +139,13 @@ import com.vknxworks.craftyctrl.ui.Countdown
 import com.vknxworks.craftyctrl.ui.Countdowns
 import com.vknxworks.craftyctrl.ui.verifyUser
 import com.vknxworks.craftyctrl.ui.IslandTab
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.craftyctrl.ui.TabIsland
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import com.vknxworks.craftyctrl.ui.TabRail
+import com.vknxworks.craftyctrl.ui.TabRailMinWidth
+import com.vknxworks.craftyctrl.ui.theme.islandSource
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
@@ -158,6 +164,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import androidx.fragment.app.FragmentActivity
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import com.vknxworks.craftyctrl.ui.theme.Mono
 import com.vknxworks.craftyctrl.ui.BigMetric
@@ -289,7 +296,7 @@ fun ServerDetailScreen(
                             vm.version,
                         ).joinToString(" · ")
                         if (sub.isNotEmpty()) {
-                            Text(sub, style = com.vknxworks.craftyctrl.ui.theme.CtrlType.MonoSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            Text(sub, style = com.vknxworks.craftyctrl.ui.theme.CtrlType.MonoSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 },
@@ -333,39 +340,45 @@ fun ServerDetailScreen(
     ) { padding ->
         // The tabs float at the bottom as a frosted island, the same as on the home screen.
         // It steps aside while the keyboard is open so the console's command field stays visible.
-        val haze = remember { HazeState() }
         val imeVisible = WindowInsets.isImeVisible
-        val islandSpace = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + CtrlBottomBarSpace
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .hazeSource(haze)
-                    .then(if (imeVisible) Modifier.imePadding() else Modifier.padding(bottom = islandSpace)),
-            ) {
-                AnimatedContent(
-                    targetState = DetailTab.entries[tab],
-                    transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
-                    label = "tab",
-                ) { current ->
-                    when (current) {
-                        DetailTab.OVERVIEW -> OverviewTab(vm, onManage)
-                        DetailTab.CONSOLE -> ConsoleTab(vm)
-                        DetailTab.STATS -> StatsTab(vm)
-                        DetailTab.FILES -> FilesTab(vm, onOpenFile)
-                        DetailTab.BACKUPS -> BackupsTab(vm)
-                        DetailTab.SCHEDULES -> SchedulesTab(vm)
+        val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val tabs = DetailTab.entries.mapIndexed { i, t -> IslandTab(i, t.icon, t.title) }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            // Wide screens (tablets, a phone held sideways): the tabs are a rail at the side; otherwise the floating bar.
+            val rail = maxWidth >= TabRailMinWidth
+            Row(Modifier.fillMaxSize()) {
+                if (rail) TabRail(tabs, tab, onSelect = { if (it == tab) TabReselect.fire("detail:$it") else tab = it }, modifier = Modifier.padding(bottom = if (imeVisible) 0.dp else navBottom))
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .islandSource()
+                            .then(if (imeVisible) Modifier.imePadding() else Modifier.padding(bottom = if (rail) navBottom else navBottom + CtrlBottomBarSpace)),
+                    ) {
+                        AnimatedContent(
+                            targetState = DetailTab.entries[tab],
+                            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                            label = "tab",
+                        ) { current ->
+                            when (current) {
+                                DetailTab.OVERVIEW -> OverviewTab(vm, onManage)
+                                DetailTab.CONSOLE -> ConsoleTab(vm)
+                                DetailTab.STATS -> StatsTab(vm)
+                                DetailTab.FILES -> FilesTab(vm, onOpenFile)
+                                DetailTab.BACKUPS -> BackupsTab(vm)
+                                DetailTab.SCHEDULES -> SchedulesTab(vm)
+                            }
+                        }
+                    }
+                    if (!imeVisible && !rail) {
+                        TabIsland(
+                            tabs = tabs,
+                            selected = tab,
+                            onSelect = { if (it == tab) TabReselect.fire("detail:$it") else tab = it },
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
                     }
                 }
-            }
-            if (!imeVisible) {
-                TabIsland(
-                    tabs = DetailTab.entries.mapIndexed { i, t -> IslandTab(i, t.icon, t.title) },
-                    selected = tab,
-                    hazeState = haze,
-                    onSelect = { tab = it },
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
             }
         }
     }
@@ -505,10 +518,12 @@ private fun OverviewTab(vm: ServerDetailViewModel, onManage: (ManagePage) -> Uni
     // "" opens the sheet with a name field; a name opens it for that player.
     var playerSheet by remember { mutableStateOf<String?>(null) }
 
+    val page = rememberScrollState()
+    ScrollToTopOnReselect("detail:0", page)
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(page)
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -758,10 +773,24 @@ private fun PowerControls(state: ServerState?, pending: PowerAction?, onAction: 
     val live = state == ServerState.RUNNING || state == ServerState.STARTING
     val idle = pending == null
     when {
-        live -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PowerButton(PowerAction.RESTART, Icons.Filled.RestartAlt, idle, pending, Modifier.weight(1f), onAction)
-            PowerButton(PowerAction.STOP, Icons.Filled.Stop, idle, pending, Modifier.weight(1f), onAction)
-            PowerButton(PowerAction.KILL, Icons.Filled.Dangerous, idle, pending, Modifier.weight(1f), onAction)
+        live -> {
+            val actions = listOf(PowerAction.RESTART to Icons.Filled.RestartAlt, PowerAction.STOP to Icons.Filled.Stop, PowerAction.KILL to Icons.Filled.Dangerous)
+            if (LocalDensity.current.fontScale > 1.5f) {
+                // Very large text: three words don't fit side by side, and what Stop and Kill do must stay readable.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    actions.forEach { (action, icon) -> PowerButton(action, icon, idle, pending, Modifier.fillMaxWidth(), onAction) }
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Three equal buttons while the words are short (English); otherwise each gets room for its longest
+                    // word, because every word has a line of its own.
+                    val even = actions.all { it.first.label.length <= 9 }
+                    actions.forEach { (action, icon) ->
+                        val longest = action.label.trim().split(' ').maxOf { it.length }
+                        PowerButton(action, icon, idle, pending, Modifier.weight(if (even) 1f else longest + 5f), onAction)
+                    }
+                }
+            }
         }
         state == ServerState.UPDATING -> PowerButton(PowerAction.KILL, Icons.Filled.Dangerous, idle, pending, Modifier.fillMaxWidth(), onAction)
         else -> CtrlButton(
@@ -780,6 +809,19 @@ private fun PowerControls(state: ServerState?, pending: PowerAction?, onAction: 
     }
 }
 
+/** A button's label beside another button: on two lines when it is two words, and smaller rather than broken inside a word. */
+@Composable
+private fun ButtonWords(label: String) {
+    val words = label.trim().split(' ')
+    Text(
+        if (words.size == 2) words.joinToString("\n") else label, maxLines = 2, softWrap = words.size > 2,
+        // Not an ellipsis without wrapping: Compose then allows one line only, so two words never fit and end up tiny and cut.
+        overflow = if (words.size > 2) TextOverflow.Ellipsis else TextOverflow.Clip,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 1.sp),
+    )
+}
+
 @Composable
 private fun PowerButton(
     action: PowerAction,
@@ -796,7 +838,14 @@ private fun PowerButton(
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(6.dp))
-        Text(action.label, maxLines = 1)
+        // Three buttons share the row: each word of the label has a line of its own ("Beenden / erzwingen") and gets
+        // smaller until it fits, so a word is never broken in two.
+        val words = action.label.trim().split(' ')
+        Text(
+            words.joinToString("\n"), maxLines = words.size, softWrap = false, overflow = TextOverflow.Clip, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            lineHeight = 15.sp,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 1.sp),
+        )
     }
     if (action.dangerous) {
         CtrlSecondaryButton(
@@ -804,14 +853,14 @@ private fun PowerButton(
             enabled = enabled,
             contentPadding = PaddingValues(horizontal = 8.dp),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = CtrlColors.Surface, contentColor = MaterialTheme.colorScheme.error, disabledContainerColor = CtrlColors.Surface),
-            modifier = modifier.height(52.dp),
+            modifier = modifier.heightIn(min = 52.dp),
         ) { content() }
     } else {
         CtrlSecondaryButton(
             onClick = { onAction(action) },
             enabled = enabled,
             contentPadding = PaddingValues(horizontal = 8.dp),
-            modifier = modifier.height(52.dp),
+            modifier = modifier.heightIn(min = 52.dp),
         ) { content() }
     }
 }
@@ -872,6 +921,12 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
 
     val listState = rememberLazyListState()
     var follow by rememberSaveable { mutableStateOf(true) }
+    // Tapping the Console tab while it shows: back to the newest line, following again.
+    com.vknxworks.craftyctrl.ui.OnTabReselect("detail:1") {
+        follow = true
+        val last = listState.layoutInfo.totalItemsCount - 1
+        if (last >= 0) listState.scrollToItem(last)
+    }
     var input by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -1098,8 +1153,11 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
         }
     }
 
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect("detail:4", list)
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -1245,7 +1303,7 @@ private fun BackupCard(
                         label,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.width(120.dp),
+                        modifier = Modifier.width((120 * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)).dp).padding(end = 8.dp),
                     )
                     Text(value, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -1256,7 +1314,7 @@ private fun BackupCard(
                         stringResource(R.string.last_result),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.width(120.dp),
+                        modifier = Modifier.width((120 * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)).dp).padding(end = 8.dp),
                     )
                     Text(
                         listOfNotNull(status, b.statusMessage).joinToString(" · "),
@@ -1305,12 +1363,12 @@ private fun BackupCard(
                 CtrlSecondaryButton(onClick = onAddSchedule, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.add_schedule))
+                    ButtonWords(stringResource(R.string.add_schedule))
                 }
                 CtrlSecondaryButton(onClick = onEdit, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.settings))
+                    ButtonWords(stringResource(R.string.settings))
                 }
             }
             CtrlSecondaryButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
@@ -1342,8 +1400,11 @@ private fun SchedulesTab(vm: ServerDetailViewModel) {
     var editing by remember { mutableStateOf<TaskEdit?>(null) }
     var confirmRun by remember { mutableStateOf<ScheduledTask?>(null) }
 
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect("detail:5", list)
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

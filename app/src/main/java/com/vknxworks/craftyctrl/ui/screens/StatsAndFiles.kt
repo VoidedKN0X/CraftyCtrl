@@ -2,6 +2,8 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.craftyctrl.ui.ScrollToTopOnReselect
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import com.vknxworks.craftyctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.craftyctrl.ui.components.CtrlTopBar
@@ -151,10 +153,12 @@ fun StatsTab(vm: ServerDetailViewModel) {
     }
     val maxPlayers = vm.stats?.max?.takeIf { it > 0 }?.toFloat()
 
+    val page = rememberScrollState()
+    ScrollToTopOnReselect("detail:2", page)
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(page)
             .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
@@ -197,7 +201,7 @@ fun StatsTab(vm: ServerDetailViewModel) {
         val span = spanLabel(points)
         ChartCard(
             title = "CPU",
-            current = vm.stats?.cpu?.let { "%.1f%%".format(it) } ?: "—",
+            current = vm.stats?.cpu?.let { String.format(java.util.Locale.ROOT, "%.1f%%", it) } ?: "—",
             values = points.map { it.cpu?.toFloat() },
             color = ChartCpu,
             maxY = null,
@@ -330,7 +334,9 @@ fun FilesTab(vm: ServerDetailViewModel, onOpenFile: (String) -> Unit) {
         if (vm.files.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         vm.files.error?.let { ErrorBanner(it, Modifier.padding(12.dp), onRetry = { vm.openFolder(vm.filePath) }) }
 
-        LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
+        val list = rememberLazyListState()
+        ScrollToTopOnReselect("detail:3", list)
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
             val entries = vm.files.data.orEmpty()
             if (entries.isEmpty() && !vm.files.loading && vm.files.error == null) {
                 item { Text(stringResource(R.string.this_folder_is_empty), Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }

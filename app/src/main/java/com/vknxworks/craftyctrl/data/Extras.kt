@@ -251,7 +251,8 @@ internal fun prettySize(raw: String): String {
 
 private fun prettyFreq(raw: String): String {
     val n = raw.trim().toDoubleOrNull() ?: return raw
-    return if (n >= 1000) "%.2f GHz".format(n / 1000) else "%.0f MHz".format(n)
+    // A dot like the sizes above, whatever the phone's language: "3.40 GHz" next to "7.6 GB", not "3,40 GHz".
+    return if (n >= 1000) String.format(java.util.Locale.ROOT, "%.2f GHz", n / 1000) else String.format(java.util.Locale.ROOT, "%.0f MHz", n)
 }
 
 // ---------------------------------------------------------------- files

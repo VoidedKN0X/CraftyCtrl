@@ -112,10 +112,6 @@ import com.vknxworks.craftyctrl.ui.pressScale
 import com.vknxworks.craftyctrl.ui.theme.CtrlColors
 import com.vknxworks.craftyctrl.ui.theme.CtrlType
 import com.vknxworks.craftyctrl.ui.theme.SystemSans
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 
 // The "Ctrl / Signal" building blocks shared by every Ctrl app: top bars, cards, hero card, list rows,
 // bottom bar, switch, buttons, text fields, dialogs and sheets.
@@ -219,7 +215,7 @@ fun CtrlAvatar(username: String?, onClick: () -> Unit, connected: Boolean = true
     }
 }
 
-/** Up to two initials: "axel" -> "AX", "Axel Smith" -> "AS". */
+/** Up to two initials: "alice" -> "AL", "Alice Smith" -> "AS". */
 fun initialsOf(name: String): String {
     val parts = name.trim().split(Regex("[\\s._-]+")).filter { it.isNotEmpty() }
     return when {
@@ -423,6 +419,10 @@ fun CtrlListRow(
     divider: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
+    // At very large text the left column only showed the start of the meta (":255…"): it goes in front of the second line.
+    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.5f
+    val second = if (large) listOfNotNull(meta, subtitle?.takeIf { it.isNotBlank() }).joinToString(" · ") else subtitle
+    val lines = if (large) 2 else 1
     Column(modifier.fillMaxWidth()) {
         if (divider) Box(Modifier.fillMaxWidth().height(1.dp).background(CtrlColors.Divider))
         Row(
@@ -434,13 +434,13 @@ fun CtrlListRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (meta != null) {
+            if (meta != null && !large) {
                 Text(meta, style = CtrlType.MonoSmall, color = CtrlColors.Muted, maxLines = 1, modifier = Modifier.widthIn(min = 30.dp, max = 72.dp), overflow = TextOverflow.Ellipsis)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, style = CtrlType.MonoSmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                if (!second.isNullOrBlank()) {
+                    Text(second, style = CtrlType.MonoSmall, color = CtrlColors.Muted, maxLines = lines, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (status != null) {
@@ -464,7 +464,6 @@ fun CtrlBottomBar(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    hazeState: HazeState? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     val shape = RoundedCornerShape(percent = 50)
@@ -481,21 +480,7 @@ fun CtrlBottomBar(
                 .shadow(24.dp, shape, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(shape)
-                .then(
-                    if (hazeState != null) {
-                        Modifier.hazeEffect(
-                            state = hazeState,
-                            style = HazeStyle(
-                                backgroundColor = CtrlColors.Background,
-                                tints = listOf(HazeTint(glassBarFill)),
-                                blurRadius = 20.dp,
-                                noiseFactor = 0f,
-                            ),
-                        )
-                    } else {
-                        Modifier.islandBar(shape)
-                    },
-                )
+                .islandBar(shape)
                 .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),

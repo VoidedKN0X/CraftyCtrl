@@ -36,6 +36,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,6 +91,8 @@ fun LoginScreen(vm: SessionViewModel, adding: Boolean = false) {
     val normalized = remember(url) { runCatching { CraftyApi.normalizeUrl(url) }.getOrDefault("") }
     val isHttp = url.isNotBlank() && CleartextPolicy.isHttp(normalized)
     var confirmHttp by remember { mutableStateOf<String?>(null) }
+    val httpScope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val submit: () -> Unit = {
         if (canSubmit) {
             if (isHttp && !CleartextPolicy.isAccepted(normalized)) {
@@ -109,8 +112,17 @@ fun LoginScreen(vm: SessionViewModel, adding: Boolean = false) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmHttp = null
-                    CleartextPolicy.accept(address)
-                    vm.signIn(url, mode, apiKey, username, password, totp)
+                    // Plain HTTP only to a panel on your own network (home, VPN), never across the internet.
+                    httpScope.launch {
+                        val host = with(okhttp3.HttpUrl.Companion) { address.toHttpUrlOrNull() }?.host
+                        val private = host != null && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.vknxworks.craftyctrl.data.PrivateHosts.isPrivateHost(host) }
+                        if (private) {
+                            CleartextPolicy.accept(address)
+                            vm.signIn(url, mode, apiKey, username, password, totp)
+                        } else {
+                            vm.refuseLogin(context.getString(R.string.http_public_refused, host ?: address))
+                        }
+                    }
                 }) { Text(stringResource(R.string.http_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmHttp = null }) { Text(stringResource(R.string.cancel)) } },

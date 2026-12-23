@@ -107,14 +107,8 @@ object Checker {
                 var now = snapshotOf(stats)
                 if (before != null) {
                     val down = !now.running && !stats.waitingStart && !stats.updating
-                    now = if (down) {
-                        now.copy(
-                            stoppedPolls = before.stoppedPolls + 1,
-                            wasRunningBeforeStop = if (before.stoppedPolls == 0) before.running else before.wasRunningBeforeStop,
-                        )
-                    } else {
-                        now.copy(stoppedPolls = 0)
-                    }
+                    val count = StopRule.next(before.running, before.stoppedPolls, before.wasRunningBeforeStop, down)
+                    now = now.copy(stoppedPolls = count.stoppedPolls, wasRunningBeforeStop = count.wasRunningBeforeStop)
                 }
                 if (now.running) running++
                 playersOnline += now.online
@@ -126,14 +120,15 @@ object Checker {
                 }
                 if (before == null) continue // first sighting is the baseline, not an event
 
-                when {
-                    now.crashed && !before.crashed -> if (claimDown(context, server.id)) {
+                when (StopRule.event(now.crashed, before.crashed, now.stoppedPolls, now.wasRunningBeforeStop)) {
+                    StopRule.Event.CRASHED -> if (claimDown(context, server.id)) {
                         Alerts.server(context, str(R.string.x_crashed, server.name), str(R.string.crafty_detected_a_crash))
                     }
-                    !now.crashed && now.stoppedPolls == 1 && now.wasRunningBeforeStop -> confirmSoon = true
-                    !now.crashed && now.stoppedPolls == 2 && now.wasRunningBeforeStop -> if (claimDown(context, server.id)) {
+                    StopRule.Event.CHECK_AGAIN_SOON -> confirmSoon = true
+                    StopRule.Event.STOPPED -> if (claimDown(context, server.id)) {
                         Alerts.server(context, str(R.string.x_stopped, server.name), str(R.string.the_server_is_no_longer_running))
                     }
+                    StopRule.Event.NONE -> Unit
                 }
 
                 if (server.id in playerServers && before.running && now.running) {
@@ -207,4 +202,27 @@ object Checker {
             wasRunningBeforeStop = b("was"),
         )
     }.getOrNull()
+}
+
+/**
+ * When a server that stopped is worth an alert. A restart passes through "stopped" for one check, so a stop only
+ * counts once the server looked stopped in two checks in a row, and only if it was running before. A crash counts
+ * straight away. Plain arithmetic, so it can be tested.
+ */
+internal object StopRule {
+    data class Count(val stoppedPolls: Int, val wasRunningBeforeStop: Boolean)
+
+    enum class Event { NONE, CRASHED, CHECK_AGAIN_SOON, STOPPED }
+
+    /** The counters after this check: [down] is "not running, and not starting or updating either". */
+    fun next(wasRunning: Boolean, stoppedPollsBefore: Int, wasRunningBeforeStop: Boolean, down: Boolean): Count =
+        if (down) Count(stoppedPollsBefore + 1, if (stoppedPollsBefore == 0) wasRunning else wasRunningBeforeStop)
+        else Count(0, false)
+
+    fun event(crashedNow: Boolean, crashedBefore: Boolean, stoppedPolls: Int, wasRunningBeforeStop: Boolean): Event = when {
+        crashedNow && !crashedBefore -> Event.CRASHED
+        !crashedNow && stoppedPolls == 1 && wasRunningBeforeStop -> Event.CHECK_AGAIN_SOON
+        !crashedNow && stoppedPolls == 2 && wasRunningBeforeStop -> Event.STOPPED
+        else -> Event.NONE
+    }
 }

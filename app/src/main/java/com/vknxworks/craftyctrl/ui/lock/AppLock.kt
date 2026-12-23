@@ -313,11 +313,8 @@ class AppLockViewModel(app: Application) : AndroidViewModel(app) {
         pinError = null
     }
 
-    /** "Forgot PIN?": signs out and forgets the token, the PIN and the vault. */
-    fun forget() {
-        Lock.forgetEverything(getApplication<Application>())
-        unlocked()
-    }
+    /** "Forgot PIN?": erases everything CraftyCtrl keeps; Android closes the app. */
+    fun forget() = Lock.reset(getApplication<Application>())
 
     private var ticker: kotlinx.coroutines.Job? = null
 

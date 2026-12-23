@@ -80,9 +80,13 @@
     <string name="lock_title">CraftyCtrl is locked</string>
     <string name="lock_fingerprint_title">Unlock CraftyCtrl</string>
     <string name="lock_fingerprint_subtitle">Confirm it\'s you to manage your servers</string>
-    <string name="lock_forgot_body">The PIN can\'t be recovered, because it encrypts your Crafty login. CraftyCtrl will sign out, turn off server alerts and forget the panel address and login on this phone. Your servers on Crafty aren\'t touched. If your phone has a screen lock, you\'ll confirm with it first.</string>
-    <string name="lock_forgot_confirm">Sign out and reset</string>
-    <string name="lock_choose_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, the only way back in is to sign out and sign in again.</string>
+    <string name="lock_forgot_body">The PIN can\'t be recovered. The app lock can only go together with everything it protects. On this phone, CraftyCtrl erases:\n\n• your panel\'s address and sign-in\n• the certificates you confirmed\n• server alerts and the push address\n• CraftyCtrl\'s other settings\n\nYour servers on Crafty aren\'t touched. CraftyCtrl closes when it\'s done; open it again to start over. If your phone has a screen lock, you\'ll confirm with it first.</string>
+    <string name="lock_forgot_confirm">Erase everything</string>
+    <string name="lock_erase_continue">Continue</string>
+    <string name="lock_erase_sure_title">Erase it for good?</string>
+    <string name="lock_erase_sure_body">This can\'t be undone. CraftyCtrl closes and starts as if it was just installed.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear CraftyCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_choose_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, everything CraftyCtrl keeps on this phone has to be erased.</string>
     <string name="lock_migrate_intro">PINs now need at least %1$d digits, different from your phone\'s PIN. Your Crafty login is encrypted with it while the app is locked.</string>
     <string name="lock_update_failed">Couldn\'t finish the security update. Try again.</string>
     <string name="lock_app_subtitle">Ask for an app PIN (and optionally your fingerprint) when opening CraftyCtrl. While locked, your Crafty login stays encrypted with the PIN.</string>
@@ -408,6 +412,7 @@
     <string name="couldn_t_read_x">Couldn\'t read %1$s.</string>
     <string name="http_title">Use an unencrypted connection?</string>
     <string name="http_body">%1$s uses plain HTTP. CraftyCtrl can connect to it, but then your API key or password, your login token, the console and everything else are sent unencrypted, and anyone on the network can read them. That\'s fine on your home network or over a VPN, but risky anywhere else. Use https:// if you can.</string>
+    <string name="http_public_refused">%1$s is on the internet and uses plain HTTP. CraftyCtrl only connects without encryption to a server on your own network (at home or over a VPN). Use its https:// address.</string>
     <string name="http_confirm">Use HTTP</string>
     <string name="http_login_warning">Not encrypted (HTTP). Your login is sent in the clear. Fine on your home network or a VPN, risky anywhere else.</string>
     <string name="not_encrypted_http">Not encrypted (HTTP)</string>

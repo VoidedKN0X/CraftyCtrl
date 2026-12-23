@@ -69,6 +69,11 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     var loginError by mutableStateOf<String?>(null)
         private set
 
+    /** Sign-in wasn't tried at all (a plain HTTP address on the internet): shows why. */
+    fun refuseLogin(message: String) {
+        loginError = message
+    }
+
     val lastUrl: String get() = store.lastUrl
     val lastUsername: String get() = store.lastUsername
 

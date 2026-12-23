@@ -78,9 +78,13 @@
     <string name="lock_title">CraftyCtrl is vergrendeld</string>
     <string name="lock_fingerprint_title">CraftyCtrl ontgrendelen</string>
     <string name="lock_fingerprint_subtitle">Bevestig dat jij het bent om je servers te beheren</string>
-    <string name="lock_forgot_body">De pincode kan niet worden hersteld, want ze versleutelt je Crafty-login. CraftyCtrl meldt je af, zet servermeldingen uit en vergeet het paneeladres en de login op deze telefoon. Aan je servers op Crafty verandert niets. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
-    <string name="lock_forgot_confirm">Afmelden en resetten</string>
-    <string name="lock_choose_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, kan je alleen nog binnen door je af te melden en opnieuw aan te melden.</string>
+    <string name="lock_forgot_body">De pincode kan niet worden hersteld. De app-vergrendeling kan alleen weg samen met alles wat ze beschermt. Op deze telefoon wist CraftyCtrl:\n\n• het adres van je paneel en je aanmelding\n• de certificaten die je bevestigd hebt\n• servermeldingen en het pushadres\n• de andere instellingen van CraftyCtrl\n\nJe servers op Crafty blijven zoals ze zijn. CraftyCtrl sluit als het klaar is; open het opnieuw om te herbeginnen. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
+    <string name="lock_forgot_confirm">Alles wissen</string>
+    <string name="lock_erase_continue">Doorgaan</string>
+    <string name="lock_erase_sure_title">Definitief wissen?</string>
+    <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. CraftyCtrl sluit en begint alsof het net geïnstalleerd is.</string>
+    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van CraftyCtrl in de instellingen van Android.</string>
+    <string name="lock_choose_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, moet alles wat CraftyCtrl op deze telefoon bewaart gewist worden.</string>
     <string name="lock_migrate_intro">Pincodes hebben nu minstens %1$d cijfers nodig, anders dan de pincode van je telefoon. Je Crafty-login wordt ermee versleuteld zolang de app vergrendeld is.</string>
     <string name="lock_update_failed">De beveiligingsupdate kon niet worden afgerond. Probeer opnieuw.</string>
     <string name="lock_app_subtitle">Vraag een app-pincode (en als je wil je vingerafdruk) bij het openen van CraftyCtrl. Zolang de app vergrendeld is, blijft je Crafty-login versleuteld met de pincode.</string>
@@ -404,6 +408,7 @@
     <string name="couldn_t_read_x">%1$s kon niet worden gelezen.</string>
     <string name="http_title">Een onversleutelde verbinding gebruiken?</string>
     <string name="http_body">%1$s gebruikt gewone HTTP. CraftyCtrl kan ermee verbinden, maar dan worden je API-sleutel of wachtwoord, je logintoken, de console en al de rest onversleuteld verstuurd, en iedereen op het netwerk kan ze lezen. Op je thuisnetwerk of via een VPN is dat prima, elders is het riskant. Gebruik https:// als het kan.</string>
+    <string name="http_public_refused">%1$s staat op het internet en gebruikt gewoon HTTP. CraftyCtrl maakt alleen zonder versleuteling verbinding met een server op je eigen netwerk (thuis of via een VPN). Gebruik het https://-adres.</string>
     <string name="http_confirm">HTTP gebruiken</string>
     <string name="http_login_warning">Niet versleuteld (HTTP). Je login wordt leesbaar verstuurd. Prima op je thuisnetwerk of via een VPN, elders riskant.</string>
     <string name="not_encrypted_http">Niet versleuteld (HTTP)</string>

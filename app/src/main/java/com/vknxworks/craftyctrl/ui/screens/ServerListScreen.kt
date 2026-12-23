@@ -2,6 +2,9 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.craftyctrl.ui.TabReselect
+import com.vknxworks.craftyctrl.ui.ScrollToTopOnReselect
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
@@ -70,11 +73,17 @@ import com.vknxworks.craftyctrl.ui.ServerRow
 import com.vknxworks.craftyctrl.ui.StatRow
 import com.vknxworks.craftyctrl.ui.rememberRefreshMs
 import com.vknxworks.craftyctrl.ui.theme.stateColor
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import java.net.URI
 import com.vknxworks.craftyctrl.ui.IslandTab
 import com.vknxworks.craftyctrl.ui.TabIsland
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import com.vknxworks.craftyctrl.ui.TabRail
+import com.vknxworks.craftyctrl.ui.TabRailMinWidth
+import com.vknxworks.craftyctrl.ui.theme.islandSource
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.craftyctrl.R
 import androidx.compose.ui.res.pluralStringResource
@@ -119,50 +128,47 @@ fun ServerListScreen(
     if (tab != 0) BackHandler { tab = 0 }
 
     // Content runs edge to edge under the floating island, which blurs it.
-    val haze = remember { HazeState() }
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val islandSpace = navBottom + CtrlBottomBarSpace
+    val tabs = listOf(
+        IslandTab(0, if (tab == 0) Icons.Filled.Dns else Icons.Outlined.Dns, stringResource(R.string.servers)),
+        IslandTab(1, if (tab == 1) Icons.Filled.Memory else Icons.Outlined.Memory, stringResource(R.string.host)),
+    )
     // A Surface gives text and icons the theme's content colour (light text in dark mode, dark in light).
     Surface(color = CtrlColors.Background, contentColor = CtrlColors.Text) {
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().hazeSource(haze)) {
-            AnimatedContent(
-                targetState = tab,
-                transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
-                label = "homeTab",
-            ) { t ->
-                when (t) {
-                    0 -> ServersTab(
-                        vm, host, islandSpace, onOpen,
-                        onBroadcast = { broadcastOpen = true }, username = username, onYou = onYou,
-                    )
-                    else -> HostTab(vm, host, islandSpace, username, onYou)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Wide screens (tablets, a phone held sideways): the tabs are a rail at the side and nothing floats over the
+        // content; otherwise the floating bar, which the content scrolls under.
+        val rail = maxWidth >= TabRailMinWidth
+        val islandSpace = if (rail) navBottom else navBottom + CtrlBottomBarSpace
+        Row(Modifier.fillMaxSize()) {
+        if (rail) TabRail(tabs, tab, onSelect = { if (it == tab) TabReselect.fire("list:$it") else tab = it }, modifier = Modifier.statusBarsPadding().navigationBarsPadding())
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            Box(Modifier.fillMaxSize().islandSource()) {
+                AnimatedContent(
+                    targetState = tab,
+                    transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                    label = "homeTab",
+                ) { t ->
+                    when (t) {
+                        0 -> ServersTab(
+                            vm, host, islandSpace, onOpen,
+                            onBroadcast = { broadcastOpen = true }, onCreate = onCreate, username = username, onYou = onYou,
+                        )
+                        else -> HostTab(vm, host, islandSpace, username, onYou)
+                    }
                 }
             }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = islandSpace))
+            if (!rail) {
+                TabIsland(
+                    tabs = tabs,
+                    selected = tab,
+                    onSelect = { if (it == tab) TabReselect.fire("list:$it") else tab = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
         }
-        if (tab == 0) {
-            ExtendedFloatingActionButton(
-                onClick = onCreate,
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.new_server)) },
-                shape = RoundedCornerShape(18.dp),
-                containerColor = CtrlColors.Accent,
-                contentColor = CtrlColors.OnAccent,
-                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = islandSpace + 12.dp),
-            )
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = islandSpace))
-        TabIsland(
-            tabs = listOf(
-                IslandTab(0, if (tab == 0) Icons.Filled.Dns else Icons.Outlined.Dns, stringResource(R.string.servers)),
-                IslandTab(1, if (tab == 1) Icons.Filled.Memory else Icons.Outlined.Memory, stringResource(R.string.host)),
-            ),
-            selected = tab,
-            hazeState = haze,
-            onSelect = { tab = it },
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
     }
 
@@ -206,6 +212,7 @@ private fun ServersTab(
     bottomPadding: Dp,
     onOpen: (ServerSummary) -> Unit,
     onBroadcast: () -> Unit,
+    onCreate: () -> Unit,
     username: String?,
     onYou: () -> Unit,
 ) {
@@ -218,16 +225,22 @@ private fun ServersTab(
         onRefresh = vm::refreshNow,
         modifier = Modifier.fillMaxSize().pulseBackground(),
     ) {
+        val list = rememberLazyListState()
+        ScrollToTopOnReselect("list:0", list)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = list,
             contentPadding = PaddingValues(
                 start = 20.dp, end = 20.dp,
                 top = bars.calculateTopPadding() + 8.dp,
-                bottom = bottomPadding + 88.dp,
+                bottom = bottomPadding + 24.dp,
             ),
         ) {
             item(key = "topbar") {
                 CtrlMainTopBar("Crafty") {
+                    // "New server" sits here with the other actions: as a floating button it covered the status of
+                    // the rows that happened to be under it.
+                    CtrlIconButton(Icons.Filled.Add, stringResource(R.string.new_server), onClick = onCreate)
                     CtrlIconButton(Icons.Outlined.Campaign, stringResource(R.string.broadcast), onClick = onBroadcast)
                     ProfileButton(username, onYou)
                 }
@@ -384,8 +397,10 @@ private fun HostTab(vm: ServerListViewModel, host: String, bottomPadding: Dp, us
             }
             return@Column
         }
+        val page = rememberScrollState()
+        ScrollToTopOnReselect("list:1", page)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().verticalScroll(page)
                 .padding(horizontal = 20.dp).padding(bottom = bottomPadding + 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
