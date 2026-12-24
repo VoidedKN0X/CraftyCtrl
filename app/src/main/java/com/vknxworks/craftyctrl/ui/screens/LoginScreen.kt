@@ -68,7 +68,7 @@ import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(vm: SessionViewModel, adding: Boolean = false) {
+fun LoginScreen(vm: SessionViewModel, adding: Boolean = false, again: Boolean = false) {
     // The API key and password are typed here: never allow screenshots or a Recents snapshot.
     SecureScreen()
     // Password and token: no other apps' floating windows on top, hidden from apps that misuse accessibility.
@@ -312,6 +312,11 @@ fun LoginScreen(vm: SessionViewModel, adding: Boolean = false) {
                 // Back to the panel that is still signed in.
                 TextButton(onClick = { vm.cancelAddPanel() }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.cancel))
+                }
+            } else if (again) {
+                // The panels and settings on this phone can still be looked at.
+                TextButton(onClick = { vm.notNow() }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.login_lost_later))
                 }
             } else if (vm.otherPanels.isNotEmpty()) {
                 // Signed out of one panel while others are still signed in: switch to one of those.

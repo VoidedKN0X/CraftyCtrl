@@ -97,6 +97,8 @@ fun ServerListScreen(
     onOpen: (ServerSummary) -> Unit,
     onYou: () -> Unit,
     onCreate: () -> Unit,
+    /** Set when the saved login can't be read any more: nothing can be fetched before signing in again. */
+    onSignInAgain: (() -> Unit)? = null,
 ) {
     val vm: ServerListViewModel = viewModel(factory = viewModelFactory { initializer { ServerListViewModel(api) } })
     // The list asks for every server at once, so it refreshes a little less often than one server.
@@ -152,7 +154,7 @@ fun ServerListScreen(
                     when (t) {
                         0 -> ServersTab(
                             vm, host, islandSpace, onOpen,
-                            onBroadcast = { broadcastOpen = true }, onCreate = onCreate, username = username, onYou = onYou,
+                            onBroadcast = { broadcastOpen = true }, onCreate = onCreate, username = username, onYou = onYou, onSignInAgain = onSignInAgain,
                         )
                         else -> HostTab(vm, host, islandSpace, username, onYou)
                     }
@@ -212,6 +214,7 @@ private fun ServersTab(
     bottomPadding: Dp,
     onOpen: (ServerSummary) -> Unit,
     onBroadcast: () -> Unit,
+    onSignInAgain: (() -> Unit)?,
     onCreate: () -> Unit,
     username: String?,
     onYou: () -> Unit,
@@ -259,6 +262,9 @@ private fun ServersTab(
                 )
             }
             when {
+                onSignInAgain != null -> item(key = "sign-in-again") {
+                    EmptyState(stringResource(R.string.login_lost_title), stringResource(R.string.login_lost_body), stringResource(R.string.login_lost_title), onAction = onSignInAgain)
+                }
                 vm.error != null && vm.rows.isEmpty() -> item(key = "error") {
                     EmptyState(stringResource(R.string.can_t_reach_crafty), vm.error!!, stringResource(R.string.retry), onAction = vm::refreshNow)
                 }

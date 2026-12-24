@@ -62,7 +62,10 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     init {
         // Null while the app lock keeps the token sealed; the lock fills it in when you unlock. Read off the
         // main thread (it asks the Keystore); whatever needs the token before then waits for it.
-        com.vknxworks.craftyctrl.data.lock.Lock.readTokenAtStart { store.token() }
+        com.vknxworks.craftyctrl.data.lock.Lock.readTokenAtStart {
+            store.renewKeys()
+            store.token()
+        }
     }
     var busy by mutableStateOf(false)
         private set
@@ -123,14 +126,20 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 otherPanels = store.others()
                 if (token == null) {
-                    // The saved login can't be read any more: this panel needs a new sign-in.
-                    store.clear()
+                    // The saved login can't be read: this panel needs a new sign-in. What is saved stays until then;
+                    // the phone's secure storage may only be busy.
                     com.vknxworks.craftyctrl.data.lock.Lock.liveToken = null
-                    session = null
-                    loginError = str(R.string.panel_login_unreadable)
+                    com.vknxworks.craftyctrl.monitor.Checker.reset(getApplication<Application>())
+                    addingPanel = false
+                    signIns++
+                    session = store.load()
+                    loginLost = true
+                    signInAgain()
                 } else {
                     com.vknxworks.craftyctrl.data.lock.Lock.liveToken = token
                     loginError = null
+                    loginLost = false
+                    signingInAgain = false
                     addingPanel = false
                     // What the alert checks remembered belongs to the panel that was on screen before.
                     com.vknxworks.craftyctrl.monitor.Checker.reset(getApplication<Application>())
@@ -196,6 +205,8 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 com.vknxworks.craftyctrl.data.lock.Lock.liveToken = token
                 otherPanels = store.others()
                 addingPanel = false
+                loginLost = false
+                signingInAgain = false
                 signIns++
                 session = s
             } catch (e: Exception) {
@@ -220,9 +231,46 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * The saved login can't be opened (its key is lost). The panel, the other panels and every setting stay in sight;
+     * without a token nothing is sent to the panel until the user signs in again.
+     */
+    var loginLost by mutableStateOf(false)
+        private set
+
+    /** The sign-in form is open for that, with the address and name filled in. */
+    var signingInAgain by mutableStateOf(false)
+        private set
+
+    fun signInAgain() {
+        loginError = str(R.string.panel_login_unreadable)
+        signingInAgain = true
+    }
+
+    fun notNow() {
+        loginError = null
+        certPrompt = null
+        signingInAgain = false
+    }
+
+    /** After unlocking: asks to sign in again when the saved login can't be read. Nothing saved is deleted. */
+    suspend fun checkLogin(locked: () -> Boolean) {
+        if (session == null) return
+        val token = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.vknxworks.craftyctrl.data.lock.Lock.liveToken }
+        if (session == null || locked()) return
+        if (token != null) {
+            loginLost = false
+        } else if (!loginLost) {
+            loginLost = true
+            signInAgain()
+        }
+    }
+
     fun signOut(reason: String? = null) {
         store.clear()
         otherPanels = store.others()
+        loginLost = false
+        signingInAgain = false
         addingPanel = false
         com.vknxworks.craftyctrl.data.lock.Lock.liveToken = null
         session = null

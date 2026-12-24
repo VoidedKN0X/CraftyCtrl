@@ -3,6 +3,20 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.2] - 2026-12-24
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9, a stand-in panel without servers and a made-up failure of the secure key: updating from 2.23.1 with the lock and fingerprint unlock on and every old key failing, then a new PIN, signing in later and signing in again; the reset with the phone's screen lock, also ended while the new PIN was being saved; and most of the new pages in one of four languages each, light or dark, some with the phone on its side. With a build made like this release: updating from 2.23.1 with the lock on keeps the PIN and the sign-in, and the PIN can be changed. Not tried: a real panel, several panels at once, and server alerts. **Nothing of this was seen on a phone with a separate security chip (StrongBox), with a real fingerprint or with a real screen lock:** the S9 has no such chip and neither of the two set up, so a stand-in answered for them.
+
+### Fixed
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. CraftyCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your panels, alerts and settings. If the secure storage only didn't answer, it says that instead, and it doesn't count as a wrong try.
+- **When the saved sign-in can't be opened any more, your panels and settings stay in sight.** CraftyCtrl asks you to sign in again, with the address filled in, and "Later" leaves that for another time. Before, the panel was signed out. Without a sign-in nothing is asked of the panel.
+- After a fingerprint was added on the phone, fingerprint unlock turns itself off once the PIN has opened the app, instead of saying so at every lock. Turn it on again in Settings.
+- With the phone on its side, the PIN digits are next to the dots instead of below the edge of the screen.
+
+### Security
+- New keys for the PIN and the sign-in are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## [2.23.1] - 2026-12-23
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9 without a screen lock, against a stand-in panel with made-up servers: updating from 2.23.0 with the app lock on keeps the sign-in and the servers; a restart with a warning counts down, goes on counting after you leave the app and come back, and can be cancelled; both tabs, a server's page, and setting a PIN and unlocking with it. Not tried: the fingerprint prompt, because that phone has no screen lock, and the new Dutch word on a phone.

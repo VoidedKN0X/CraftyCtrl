@@ -32,6 +32,21 @@
     <string name="lock_pin_due">Saisissez votre code PIN. Il est demandé après un redémarrage et toutes les 72 heures.</string>
     <string name="lock_legacy_pin">Saisissez votre code PIN pour terminer la mise à jour de sécurité</string>
     <string name="lock_wrong_pin">Code PIN incorrect</string>
+    <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
+    <string name="lock_key_lost">Votre code PIN n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien n\'a changé sur votre panneau.</string>
+    <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
+    <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut rétablir la clé. Sans elle, le seul moyen d\'entrer est \"Code PIN oublié ?\", ce qui efface ce que CraftyCtrl garde sur ce téléphone.</string>
+    <string name="lock_key_lost_reset">Vous pouvez réinitialiser le verrouillage et garder vos panneaux et réglages.</string>
+    <string name="lock_reset_keep">Réinitialiser, garder les réglages</string>
+    <string name="lock_reset_keep_body">Vos panneaux, alertes de serveur et réglages restent sur ce téléphone. Perdue : votre connexion, vous vous reconnectez donc. Vous choisissez d\'abord un nouveau code PIN ; rien ne change avant. Le verrouillage d\'écran de votre téléphone est demandé maintenant, pour que vous seul puissiez réinitialiser.</string>
+    <string name="lock_reset_keep_confirm">Réinitialiser</string>
+    <string name="lock_key_still_lost">La clé est toujours inutilisable.</string>
+    <string name="lock_try_again">Réessayer</string>
+    <string name="lock_try_pin">Saisir quand même le code PIN</string>
+    <string name="lock_lost_fingerprint_changed">Une empreinte a été ajoutée ou supprimée sur ce téléphone, l\'empreinte ne peut donc pas non plus ouvrir le verrouillage.</string>
+    <string name="lock_lost_fingerprint_failed">Votre empreinte n\'a pas pu ouvrir le verrouillage. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="lock_renew_title">Choisissez à nouveau votre code PIN</string>
+    <string name="lock_renew_intro">L\'empreinte a ouvert le verrouillage et rien n\'est perdu. Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
     <string name="lock_too_many">Trop de tentatives. Réessayez dans %1$d s</string>
     <string name="lock_use_fingerprint">Utiliser l\'empreinte</string>
     <string name="lock_use_pin">Utiliser le code PIN</string>
@@ -992,6 +1007,9 @@
     <string name="panel_remove">Retirer ce panneau</string>
     <string name="panel_remove_title">Retirer ce panneau ?</string>
     <string name="panel_remove_body">CraftyCtrl oublie sa connexion pour %1$s sur ce téléphone. Le panneau lui-même n\'est pas touché.</string>
+    <string name="login_lost_title">Nouvelle connexion</string>
+    <string name="login_lost_body">Ce téléphone ne peut plus ouvrir la connexion enregistrée pour ce panneau. Vos réglages et vos autres panneaux sont toujours là.</string>
+    <string name="login_lost_later">Plus tard</string>
     <string name="panel_login_unreadable">La connexion enregistrée pour ce panneau ne peut plus être lue. Reconnectez-vous.</string>
 
     <!-- Download files and backups -->

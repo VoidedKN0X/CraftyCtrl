@@ -1,8 +1,7 @@
 package com.vknxworks.craftyctrl.data
 
 import android.content.Context
-import android.util.Base64
-import com.vknxworks.craftyctrl.data.crypto.KeystoreAes
+import com.vknxworks.craftyctrl.data.crypto.KeystoreCrypto
 import com.vknxworks.craftyctrl.data.lock.Lock
 import com.vknxworks.craftyctrl.data.lock.LockVault
 import kotlinx.serialization.json.Json
@@ -12,9 +11,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
-import javax.crypto.Cipher
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
 import androidx.annotation.StringRes
 import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.str
@@ -87,7 +83,7 @@ class CredentialStore(context: Context) {
         return vault.open(plain) ?: prefs.getString(KEY_TOKEN_BG, null)?.let(::decrypt)
     }
 
-    fun save(session: Session, token: String) {
+    fun save(session: Session, token: String): Unit = synchronized(WRITING) {
         // Signing in again to a panel that was waiting with the others replaces that entry.
         val id = SavedPanel(session.baseUrl, session.mode, session.username).id
         val editor = prefs.edit()
@@ -104,16 +100,16 @@ class CredentialStore(context: Context) {
         if (vault.enabled) vault.seal(token) ?: error(str(R.string.unlock_craftyctrl_first)) else token
 
     /** The app lock was turned on (vault open): encrypt the saved token with its key too. */
-    fun sealToken() {
+    fun sealToken(): Unit = synchronized(WRITING) {
         resealOthers(seal = true)
-        val token = token() ?: return
+        val token = token() ?: return@synchronized
         prefs.edit().putString(KEY_TOKEN, encrypt(wrap(token))).commit()
     }
 
     /** The app lock is being turned off (vault open): back to Keystore-only encryption. */
-    fun unsealToken() {
+    fun unsealToken(): Unit = synchronized(WRITING) {
         resealOthers(seal = false)
-        val token = token() ?: return
+        val token = token() ?: return@synchronized
         prefs.edit().putString(KEY_TOKEN, encrypt(token)).commit()
     }
 
@@ -121,9 +117,9 @@ class CredentialStore(context: Context) {
      * Server alerts need the token while the app is locked. With the lock and alerts both on, they get a
      * Keystore-only copy of it; otherwise the copy is deleted. Only changes it while the token can be read.
      */
-    fun syncBackgroundCopy(alertsOn: Boolean) {
+    fun syncBackgroundCopy(alertsOn: Boolean): Unit = synchronized(WRITING) {
         if (vault.enabled && alertsOn) {
-            val token = token() ?: return
+            val token = token() ?: return@synchronized
             prefs.edit().putString(KEY_TOKEN_BG, encrypt(token)).commit()
         } else {
             prefs.edit().remove(KEY_TOKEN_BG).commit()
@@ -169,8 +165,8 @@ class CredentialStore(context: Context) {
      * Puts the active panel with the others, leaving nobody active (the sign-in form is next, or
      * [activate]). The alerts' copy of its token is dropped: alerts only follow the active panel.
      */
-    fun stashActive() {
-        val entry = activeEntry() ?: return
+    fun stashActive(): Unit = synchronized(WRITING) {
+        val entry = activeEntry() ?: return@synchronized
         val id = entry.toPanel()?.id
         val list = readOthers().filter { it.toPanel()?.id != id } + entry
         val editor = prefs.edit()
@@ -179,9 +175,9 @@ class CredentialStore(context: Context) {
     }
 
     /** Makes [panel] the active one; the one that was active joins the others. False if it isn't saved. */
-    fun activate(panel: SavedPanel): Boolean {
-        val pick = readOthers().firstOrNull { it.toPanel()?.id == panel.id } ?: return false
-        val token = pick.text("token") ?: return false
+    fun activate(panel: SavedPanel): Boolean = synchronized(WRITING) {
+        val pick = readOthers().firstOrNull { it.toPanel()?.id == panel.id } ?: return@synchronized false
+        val token = pick.text("token") ?: return@synchronized false
         val current = activeEntry()
         val currentId = current?.toPanel()?.id
         val list = readOthers().filter { val id = it.toPanel()?.id; id != panel.id && id != currentId } + listOfNotNull(current)
@@ -192,11 +188,11 @@ class CredentialStore(context: Context) {
             .putString(KEY_MODE, panel.mode.name)
             .remove(KEY_TOKEN_BG)
         if (panel.username != null) editor.putString(KEY_USER, panel.username) else editor.remove(KEY_USER)
-        return editor.commit()
+        editor.commit()
     }
 
     /** Forgets one of the other panels (its token is deleted from this phone). */
-    fun removeOther(panel: SavedPanel) {
+    fun removeOther(panel: SavedPanel): Unit = synchronized(WRITING) {
         val editor = prefs.edit()
         writeOthers(editor, readOthers().filter { it.toPanel()?.id != panel.id })
         editor.commit()
@@ -223,38 +219,41 @@ class CredentialStore(context: Context) {
     }
 
     /** Forgets the token but keeps the address and username to prefill the sign-in form. */
-    fun clear() {
+    fun clear(): Unit = synchronized(WRITING) {
         prefs.edit().remove(KEY_TOKEN).remove(KEY_TOKEN_BG).remove(KEY_MODE).commit()
     }
 
     /** Forgets everything, including the address and username ("Forgot PIN?"). */
-    fun wipe() {
+    fun wipe(): Unit = synchronized(WRITING) {
         prefs.edit().clear().commit()
     }
 
-    /** StrongBox for a new key when the phone has one; an existing key is kept (see [KeystoreAes]). */
-    private fun key(): SecretKey = KeystoreAes.key(KEY_ALIAS)
-
-    private fun encrypt(plain: String): String {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key())
-        val sealed = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
-        return b64(cipher.iv) + ":" + b64(sealed)
+    /**
+     * Moves logins to the newer Keystore key while the old one still opens them. What is inside stays as it is, also
+     * when the app lock sealed it, so this works while locked. Off the main thread.
+     */
+    fun renewKeys() {
+        fun again(stored: String): String? = if (KeystoreCrypto.isOld(stored)) decrypt(stored)?.let { runCatching { encrypt(it) }.getOrNull() } else null
+        // The slow part first; then only what is still the same is replaced, so a sign-in, sign-out or lock change
+        // made meanwhile is never undone.
+        val stored = listOfNotNull(prefs.getString(KEY_TOKEN, null), prefs.getString(KEY_TOKEN_BG, null)) + readOthers().mapNotNull { it.text("token") }
+        val renewed = stored.mapNotNull { old -> again(old)?.let { old to it } }.toMap()
+        if (renewed.isEmpty()) return
+        synchronized(WRITING) {
+            val editor = prefs.edit()
+            for (name in listOf(KEY_TOKEN, KEY_TOKEN_BG)) renewed[prefs.getString(name, null)]?.let { editor.putString(name, it) }
+            writeOthers(editor, readOthers().map { entry -> renewed[entry.text("token")]?.let { JsonObject(entry + ("token" to JsonPrimitive(it))) } ?: entry })
+            editor.commit()
+        }
     }
 
-    private fun decrypt(stored: String): String? = runCatching {
-        val (iv, sealed) = stored.split(":", limit = 2)
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, unb64(iv)))
-        String(cipher.doFinal(unb64(sealed)), Charsets.UTF_8)
-    }.getOrNull()
+    private fun encrypt(plain: String): String = KeystoreCrypto.encrypt(plain)
 
-    private fun b64(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
-    private fun unb64(s: String): ByteArray = Base64.decode(s, Base64.NO_WRAP)
+    private fun decrypt(stored: String): String? = KeystoreCrypto.decrypt(stored)
 
     private companion object {
-        const val KEY_ALIAS = "crafty_remote_token_key"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
+        /** One change of the saved logins at a time, whichever [CredentialStore] makes it. */
+        val WRITING = Any()
         const val KEY_URL = "base_url"
         const val KEY_TOKEN = "token"
         const val KEY_TOKEN_BG = "token_alerts"

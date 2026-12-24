@@ -18,6 +18,11 @@ import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.str
 import com.vknxworks.craftyctrl.plural
 
+/** The phone has a screen lock (PIN, pattern or password) that can confirm it's the owner. */
+fun screenLockSet(context: android.content.Context): Boolean = runCatching {
+    context.getSystemService(android.app.KeyguardManager::class.java)?.isDeviceSecure == true
+}.getOrDefault(false)
+
 /**
  * Asks for the phone's fingerprint, face or other biometric (or its PIN, pattern or password)
  * before something that stops a server. Phones with no screen lock can't verify anyone, so

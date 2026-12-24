@@ -158,6 +158,7 @@ private fun AppRoot(
             askNotify()
         }
     }
+    LaunchedEffect(session == null, lockVm.locked) { if (!lockVm.locked) sessionVm.checkLogin { lockVm.locked } }
     if (session == null) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(sideInsets())) { LoginScreen(sessionVm) }
         return
@@ -171,6 +172,9 @@ private fun AppRoot(
             if (sessionVm.addingPanel) {
                 androidx.activity.compose.BackHandler { sessionVm.cancelAddPanel() }
                 LoginScreen(sessionVm, adding = true)
+            } else if (sessionVm.loginLost && sessionVm.signingInAgain) {
+                androidx.activity.compose.BackHandler { sessionVm.notNow() }
+                LoginScreen(sessionVm, again = true)
             } else {
                 AppContent(session, sessionVm)
             }
@@ -245,6 +249,7 @@ private fun AppContent(session: Session, sessionVm: SessionViewModel) {
                     onOpen = { s -> nav.go(entry, "server/${Uri.encode(s.id)}?name=${Uri.encode(s.name)}") },
                     onYou = { nav.go(entry, "you") },
                     onCreate = { nav.go(entry, "create") },
+                    onSignInAgain = if (sessionVm.loginLost) sessionVm::signInAgain else null,
                 )
             }
             composable("create") { entry ->
