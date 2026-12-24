@@ -531,6 +531,8 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
 
     val wrong: () -> Unit = {
         pin = ""
+        // With the key still lost, back to the page that says why no PIN works.
+        tryPin = false
         scope.shakePin(shake, haptics)
     }
     // Submits automatically once the PIN reaches its saved length.
