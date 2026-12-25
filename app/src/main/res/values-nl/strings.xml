@@ -60,6 +60,7 @@
     <string name="lock_too_easy">Te makkelijk te raden. Kies een minder voor de hand liggende pincode.</string>
     <string name="lock_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
     <string name="lock_save_failed">De pincode kon niet worden opgeslagen. Probeer opnieuw.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
     <string name="lock_ok">OK</string>
@@ -229,6 +230,7 @@
     <string name="crafty_created_the_server_but_didn">Crafty heeft de server gemaakt maar zei niet welke het is. Trek omlaag om de lijst te vernieuwen.</string>
     <string name="host_stats_need_an_account_with">Voor hoststatistieken is een account met volledige toegang tot het paneel nodig.</string>
     <string name="that_panel_address_isn_t_a">Dat paneeladres is geen geldige URL.</string>
+    <string name="error_change_redirected">Niet uitgevoerd: het paneel stuurde deze wijziging door naar een ander adres (%1$s). Controleer het paneeladres in CraftyCtrl.</string>
     <string name="this_crafty_version_can_t_list">Deze Crafty-versie kan planningen niet opsommen via de API (%1$s)</string>
     <string name="not_signed_in_or_the_session">Niet aangemeld, of de sessie is verlopen.</string>
     <string name="invalid_url">Ongeldige URL</string>
@@ -1105,4 +1107,13 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_creeper">Ssss… 💥</string>
+    <string name="saved_unreadable">CraftyCtrl kan niet lezen wat het bewaard heeft</string>
+    <string name="saved_unreadable_body">Een bestand met je aanmelding, je instellingen, de certificaten die je bevestigde of het pushadres is beschadigd. Er is niets gewijzigd, ook niet op je paneel. Tot het gelezen kan worden, wordt geen server in de gaten gehouden en komen er geen meldingen.</string>
+    <string name="saved_unreadable_still">Het kan nog steeds niet gelezen worden.</string>
+    <string name="saved_unreadable_try">Opnieuw proberen</string>
+    <string name="saved_unreadable_start">Opnieuw beginnen</string>
+    <string name="saved_unreadable_sure">Opnieuw beginnen met wat niet gelezen kan worden?</string>
+    <string name="saved_unreadable_sure_body">Wat gelezen kan worden, blijft. Wat niet gelezen kan worden, moet je opnieuw instellen: aanmelden, je instellingen, een certificaat bevestigen of het pushadres in Crafty. \"Verbergen in schermafbeeldingen\" en servermeldingen kunnen daarna uit staan. Het beschadigde bestand blijft bewaard tot je je afmeldt.</string>
+    <string name="saved_unreadable_notify">CraftyCtrl kan niet lezen wat het bewaard heeft, dus wordt geen server in de gaten gehouden. Open CraftyCtrl om het opnieuw te proberen.</string>
+    <string name="login_not_removed">De aanmelding kon niet van deze telefoon verwijderd worden, dus er is niets veranderd. Is de opslag vol?</string>
 </resources>

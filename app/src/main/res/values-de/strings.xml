@@ -64,6 +64,7 @@
     <string name="lock_too_easy">Zu leicht zu erraten. Wähle eine weniger naheliegende PIN.</string>
     <string name="lock_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_next">Weiter</string>
     <string name="lock_done">Fertig</string>
     <string name="lock_ok">OK</string>
@@ -235,6 +236,7 @@
     <string name="crafty_created_the_server_but_didn">Crafty hat den Server erstellt, aber nicht gesagt, welcher es ist. Zieh nach unten, um die Liste zu aktualisieren.</string>
     <string name="host_stats_need_an_account_with">Host-Statistiken brauchen ein Konto mit vollem Panelzugriff.</string>
     <string name="that_panel_address_isn_t_a">Diese Paneladresse ist keine gültige URL.</string>
+    <string name="error_change_redirected">Nicht ausgeführt: Das Panel hat diese Änderung an eine andere Adresse weitergeleitet (%1$s). Prüfe die Paneladresse in CraftyCtrl.</string>
     <string name="this_crafty_version_can_t_list">Diese Crafty-Version kann Zeitpläne nicht über ihre API auflisten (%1$s)</string>
     <string name="not_signed_in_or_the_session">Nicht angemeldet, oder die Sitzung ist abgelaufen.</string>
     <string name="invalid_url">Ungültige URL</string>
@@ -1123,4 +1125,13 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_creeper">Ssss… 💥</string>
+    <string name="saved_unreadable">CraftyCtrl kann nicht lesen, was es gespeichert hat</string>
+    <string name="saved_unreadable_body">Eine Datei mit deiner Anmeldung, deinen Einstellungen, den bestätigten Zertifikaten oder der Push-Adresse ist beschädigt. Nichts wurde geändert, auch nicht auf deinem Panel. Bis sie gelesen werden kann, wird kein Server überwacht und es kommen keine Meldungen.</string>
+    <string name="saved_unreadable_still">Es kann immer noch nicht gelesen werden.</string>
+    <string name="saved_unreadable_try">Erneut versuchen</string>
+    <string name="saved_unreadable_start">Neu beginnen</string>
+    <string name="saved_unreadable_sure">Mit dem neu beginnen, was nicht gelesen werden kann?</string>
+    <string name="saved_unreadable_sure_body">Was gelesen werden kann, bleibt. Den Rest musst du neu einrichten: die Anmeldung, deine Einstellungen, die Bestätigung eines Zertifikats oder die Push-Adresse in Crafty. Das Ausblenden in Screenshots und die Servermeldungen können danach aus sein. Die beschädigte Datei bleibt, bis du dich abmeldest.</string>
+    <string name="saved_unreadable_notify">CraftyCtrl kann nicht lesen, was es gespeichert hat; deshalb wird kein Server überwacht. Öffne CraftyCtrl, um es erneut zu versuchen.</string>
+    <string name="login_not_removed">Die Anmeldung konnte nicht von diesem Telefon gelöscht werden, es wurde nichts geändert. Ist der Speicher voll?</string>
 </resources>

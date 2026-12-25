@@ -297,6 +297,11 @@ class AppLockViewModel(app: Application) : AndroidViewModel(app) {
         if (away >= limit) lockNow()
     }
 
+    /** The settings came back with a PIN from before 2.5.0 in them, which nothing asked for yet. */
+    fun lockIfOldPin() {
+        if (legacy) lockNow()
+    }
+
     fun lockNow() {
         if (lockOn && !locked) {
             locked = true
@@ -490,7 +495,7 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
 
     val askBiometric: () -> Unit = {
         if (canBio && activity != null) {
-            val cipher = vm.vault.biometricUnlockCipher()
+            val cipher = runCatching { vm.vault.biometricUnlockCipher() }.getOrNull()
             if (cipher == null) {
                 // A fingerprint was added or removed (or the PIN is due): ask for the PIN.
                 if (vm.keyLost) vm.fingerprintRefused() else vm.biometricInvalidated = vm.vault.fingerprintsChanged

@@ -165,7 +165,7 @@ data class CertInfo(
  * settings file; they aren't secret (anyone who can reach the panel sees its certificate).
  */
 object CertPins {
-    private const val PREFS = "cert_pins"
+    const val PREFS = "cert_pins"
     private val pins = ConcurrentHashMap<String, String>()
     @Volatile private var prefs: android.content.SharedPreferences? = null
 
@@ -173,7 +173,7 @@ object CertPins {
 
     /** Loads the confirmed fingerprints. Called once at start-up. */
     fun init(context: Context) {
-        val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = com.vknxworks.craftyctrl.data.lock.TwicePrefs.of(context.applicationContext, PREFS)
         prefs = p
         pins.clear()
         p.all.forEach { (k, v) -> if (v is String && v.isNotBlank()) pins[k] = v }

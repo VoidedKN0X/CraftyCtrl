@@ -132,9 +132,16 @@ object Lock {
     /** Turns the lock off (after the PIN was confirmed, so the vault is open). Call off the main thread. */
     fun disable(context: Context) {
         val store = CredentialStore(context)
-        store.unsealToken()
+        try {
+            store.unsealToken()
+            vault(context).disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once.
+            runCatching { store.sealToken() }
+            throw e
+        }
+        // After the lock: when that stays on, the alerts still need their copy.
         store.syncBackgroundCopy(false)
-        vault(context).disable()
         AppSettings(context).clearPin()
         deleteLegacyBiometricKey()
     }
@@ -152,7 +159,13 @@ object Lock {
         resetScope.launch {
             val vault = vault(app)
             // The push address stops working before it's forgotten here.
-            vault.startReset(LockReset.ERASE)
+            try {
+                vault.startReset(LockReset.ERASE)
+            } catch (_: java.io.IOException) {
+                // Not even written down (a full storage): nothing has changed.
+                LockReset.tellFailed(app)
+                return@launch
+            }
             runCatching { com.vknxworks.craftyctrl.push.Push.unregister(app) }
             val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(app) }) { error("CraftyCtrl erases everything") }
             if (!ok) LockReset.tellFailed(app)

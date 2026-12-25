@@ -49,6 +49,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.vknxworks.craftyctrl.data.AppSettings
 import com.vknxworks.craftyctrl.data.CraftyApi
+import com.vknxworks.craftyctrl.data.Saved
 import com.vknxworks.craftyctrl.data.Session
 import com.vknxworks.craftyctrl.monitor.MonitorService
 import com.vknxworks.craftyctrl.ui.ScreenPrivacy
@@ -68,6 +69,7 @@ import com.vknxworks.craftyctrl.ui.screens.PlayersScreen
 import com.vknxworks.craftyctrl.ui.screens.ServerOptionsScreen
 import com.vknxworks.craftyctrl.ui.screens.ServerPropertiesScreen
 import com.vknxworks.craftyctrl.ui.screens.ServerDetailScreen
+import com.vknxworks.craftyctrl.ui.screens.SavedScreen
 import com.vknxworks.craftyctrl.ui.screens.ServerListScreen
 import com.vknxworks.craftyctrl.ui.screens.SettingsScreen
 import com.vknxworks.craftyctrl.ui.screens.YouScreen
@@ -80,6 +82,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         ThemePrefs.load(this)
         ScreenPrivacy.load(this)
+        com.vknxworks.craftyctrl.data.Saved.unreadable(this)
         // Deletes what the anonymous stats (removed in 2.4.12) left in the settings, once after the update.
         if (savedInstanceState == null) AppSettings(this).removeLeftoverStats()
         enableEdgeToEdge()
@@ -159,17 +162,24 @@ private fun AppRoot(
         }
     }
     LaunchedEffect(session == null, lockVm.locked) { if (!lockVm.locked) sessionVm.checkLogin { lockVm.locked } }
-    if (session == null) {
-        Box(Modifier.fillMaxSize().windowInsetsPadding(sideInsets())) { LoginScreen(sessionVm) }
-        return
-    }
-
     // The app keeps running underneath the lock, so open screens and unsaved edits survive it.
     // While locked, the screens underneath are hidden from accessibility services and screen readers.
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(sideInsets()).then(if (lockVm.locked) Modifier.clearAndSetSemantics {} else Modifier)) {
-            // Adding another panel: the sign-in form, with the lock still on top of it like any other screen.
-            if (sessionVm.addingPanel) {
+            if (Saved.shown) {
+                SavedScreen {
+                    ScreenPrivacy.load(context)
+                    lockVm.lockIfOldPin()
+                    sessionVm.readAgain()
+                    Saved.unreadable(context)
+                    MonitorService.sync(context)
+                    com.vknxworks.craftyctrl.push.Push.start(context)
+                }
+            } else if (session == null) {
+                // Signed out. With the app lock on, a new sign-in is sealed with it, so it has to be open.
+                LoginScreen(sessionVm)
+            } else if (sessionVm.addingPanel) {
+                // Adding another panel: the sign-in form, with the lock still on top of it like any other screen.
                 androidx.activity.compose.BackHandler { sessionVm.cancelAddPanel() }
                 LoginScreen(sessionVm, adding = true)
             } else if (sessionVm.loginLost && sessionVm.signingInAgain) {

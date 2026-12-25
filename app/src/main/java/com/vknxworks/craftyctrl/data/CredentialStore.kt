@@ -4,6 +4,7 @@ import android.content.Context
 import com.vknxworks.craftyctrl.data.crypto.KeystoreCrypto
 import com.vknxworks.craftyctrl.data.lock.Lock
 import com.vknxworks.craftyctrl.data.lock.LockVault
+import com.vknxworks.craftyctrl.data.lock.TwicePrefs
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -52,7 +53,7 @@ data class SavedPanel(
  * decrypted to switch. Server alerts only watch the active panel.
  */
 class CredentialStore(context: Context) {
-    private val prefs = context.getSharedPreferences("crafty_session", Context.MODE_PRIVATE)
+    private val prefs = TwicePrefs.of(context.applicationContext, PREFS)
     private val vault = Lock.vault(context)
 
     val lastUrl: String get() = prefs.getString(KEY_URL, "").orEmpty()
@@ -108,9 +109,10 @@ class CredentialStore(context: Context) {
 
     /** The app lock is being turned off (vault open): back to Keystore-only encryption. */
     fun unsealToken(): Unit = synchronized(WRITING) {
-        resealOthers(seal = false)
+        // The lock's key goes after this: a login that is still encrypted with it on the disk could never be opened again.
+        if (!resealOthers(seal = false)) throw java.io.IOException("the logins can't be saved")
         val token = token() ?: return@synchronized
-        prefs.edit().putString(KEY_TOKEN, encrypt(token)).commit()
+        if (!prefs.edit().putString(KEY_TOKEN, encrypt(token)).commit()) throw java.io.IOException("the login can't be saved")
     }
 
     /**
@@ -191,11 +193,13 @@ class CredentialStore(context: Context) {
         editor.commit()
     }
 
-    /** Forgets one of the other panels (its token is deleted from this phone). */
-    fun removeOther(panel: SavedPanel): Unit = synchronized(WRITING) {
-        val editor = prefs.edit()
-        writeOthers(editor, readOthers().filter { it.toPanel()?.id != panel.id })
-        editor.commit()
+    /** Forgets one of the other panels (its token is deleted from this phone). False: it is still saved. */
+    fun removeOther(panel: SavedPanel): Boolean = synchronized(WRITING) {
+        prefs.goneOrAsBefore("") {
+            val editor = prefs.edit()
+            writeOthers(editor, readOthers().filter { it.toPanel()?.id != panel.id })
+            editor.commit()
+        }
     }
 
     /** True when [baseUrl] is still used by the active panel or one of the others. */
@@ -203,9 +207,9 @@ class CredentialStore(context: Context) {
         load()?.baseUrl == baseUrl || others().any { it.baseUrl == baseUrl }
 
     /** Re-encrypts the other panels' tokens when the app lock is turned on ([seal]) or off (vault open). */
-    private fun resealOthers(seal: Boolean) {
+    private fun resealOthers(seal: Boolean): Boolean {
         val list = readOthers()
-        if (list.isEmpty()) return
+        if (list.isEmpty()) return true
         val next = list.map { entry ->
             val stored = entry.text("token") ?: return@map entry
             val plain = decrypt(stored) ?: return@map entry
@@ -215,17 +219,17 @@ class CredentialStore(context: Context) {
         }
         val editor = prefs.edit()
         writeOthers(editor, next)
-        editor.commit()
+        return editor.commit()
     }
 
-    /** Forgets the token but keeps the address and username to prefill the sign-in form. */
-    fun clear(): Unit = synchronized(WRITING) {
-        prefs.edit().remove(KEY_TOKEN).remove(KEY_TOKEN_BG).remove(KEY_MODE).commit()
+    /** Forgets the token but keeps the address and username to prefill the sign-in form. False: it is still saved. */
+    fun clear(): Boolean = synchronized(WRITING) {
+        prefs.goneOrAsBefore("") { prefs.edit().remove(KEY_TOKEN).remove(KEY_TOKEN_BG).remove(KEY_MODE).commit() }
     }
 
-    /** Forgets everything, including the address and username ("Forgot PIN?"). */
-    fun wipe(): Unit = synchronized(WRITING) {
-        prefs.edit().clear().commit()
+    /** You signed out: what was put aside because it couldn't be read may hold that login too. */
+    fun dropAsides(): Unit = synchronized(WRITING) {
+        prefs.dropAsides()
     }
 
     /**
@@ -251,14 +255,16 @@ class CredentialStore(context: Context) {
 
     private fun decrypt(stored: String): String? = KeystoreCrypto.decrypt(stored)
 
-    private companion object {
+    companion object {
+        const val PREFS = "crafty_session"
+
         /** One change of the saved logins at a time, whichever [CredentialStore] makes it. */
-        val WRITING = Any()
-        const val KEY_URL = "base_url"
-        const val KEY_TOKEN = "token"
-        const val KEY_TOKEN_BG = "token_alerts"
-        const val KEY_MODE = "auth_mode"
-        const val KEY_USER = "username"
-        const val KEY_PANELS = "panels"
+        private val WRITING = Any()
+        private const val KEY_URL = "base_url"
+        private const val KEY_TOKEN = "token"
+        private const val KEY_TOKEN_BG = "token_alerts"
+        private const val KEY_MODE = "auth_mode"
+        private const val KEY_USER = "username"
+        private const val KEY_PANELS = "panels"
     }
 }

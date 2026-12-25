@@ -38,7 +38,7 @@ object UnifiedPush {
     const val EXTRA_ID = "id"
     const val EXTRA_REASON = "reason"
 
-    private const val PREFS = "unifiedpush"
+    const val PREFS = "unifiedpush"
     private const val KEY_TOKEN = "token"
     private const val KEY_ERROR = "error"
 
@@ -46,7 +46,7 @@ object UnifiedPush {
     private val _unavailable = MutableStateFlow(false)
     val unavailable: StateFlow<Boolean> = _unavailable.asStateFlow()
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = com.vknxworks.craftyctrl.data.lock.TwicePrefs.of(context.applicationContext, PREFS)
 
     /** Whether ntfy is installed and can take registrations. */
     @Suppress("DEPRECATION")

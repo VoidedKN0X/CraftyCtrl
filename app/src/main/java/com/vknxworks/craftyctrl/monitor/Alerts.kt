@@ -24,6 +24,7 @@ object Alerts {
     private const val GROUP_PLAYERS = "com.vknxworks.craftyctrl.PLAYERS"
     private const val PLAYERS_SUMMARY_ID = 1500
     private const val PAUSED_ID = 1501
+    private const val UNREADABLE_ID = 1502
     private val nextId = AtomicInteger(2000)
 
     /** The latest join and leave lines, newest first, for the grouped summary. */
@@ -89,6 +90,27 @@ object Alerts {
             .build()
         NotificationManagerCompat.from(context).notify(nextId.incrementAndGet(), n)
     }
+
+    /** What CraftyCtrl saved can't be read, so no server is watched until the app was opened. */
+    @SuppressLint("MissingPermission")
+    fun unreadable(context: Context) {
+        if (!canNotify(context)) return
+        ensureChannels(context)
+        val body = str(R.string.saved_unreadable_notify)
+        val n = NotificationCompat.Builder(context, CHANNEL_SHUTDOWN)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(str(R.string.alerts_paused))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openAppIntent(context))
+            .build()
+        NotificationManagerCompat.from(context).notify(UNREADABLE_ID, n)
+    }
+
+    /** It can be read (again). */
+    fun readable(context: Context) = NotificationManagerCompat.from(context).cancel(UNREADABLE_ID)
 
     /** "Alerts paused": always the same notification, so repeated checks don't stack it. */
     @SuppressLint("MissingPermission")

@@ -62,6 +62,7 @@
     <string name="lock_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_mismatch">The PINs didn\'t match. Start again.</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
+    <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="lock_next">Next</string>
     <string name="lock_done">Done</string>
     <string name="lock_ok">OK</string>
@@ -233,6 +234,7 @@
     <string name="crafty_created_the_server_but_didn">Crafty created the server but didn\'t say which one it is. Pull to refresh the list.</string>
     <string name="host_stats_need_an_account_with">Host stats need an account with full panel access.</string>
     <string name="that_panel_address_isn_t_a">That panel address isn\'t a valid URL.</string>
+    <string name="error_change_redirected">Not carried out: the panel sent this change on to another address (%1$s). Check the panel address in CraftyCtrl.</string>
     <string name="this_crafty_version_can_t_list">This Crafty version can\'t list schedules through its API (%1$s)</string>
     <string name="not_signed_in_or_the_session">Not signed in, or the session expired.</string>
     <string name="invalid_url">Invalid URL</string>
@@ -1121,4 +1123,13 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_creeper">Ssss… 💥</string>
+    <string name="saved_unreadable">CraftyCtrl can\'t read what it saved</string>
+    <string name="saved_unreadable_body">A file with your sign-in, your settings, the certificates you confirmed or the push address is damaged. Nothing was changed, and nothing on your panel. Until it can be read, no server is watched and no alerts come.</string>
+    <string name="saved_unreadable_still">It still can\'t be read.</string>
+    <string name="saved_unreadable_try">Try again</string>
+    <string name="saved_unreadable_start">Start over</string>
+    <string name="saved_unreadable_sure">Start over with what can\'t be read?</string>
+    <string name="saved_unreadable_sure_body">What can be read stays. What can\'t has to be set up again: signing in, your settings, confirming a certificate or the push address in Crafty. \"Hide in screenshots\" and server alerts may be off after that. The damaged file is kept until you sign out.</string>
+    <string name="saved_unreadable_notify">CraftyCtrl can\'t read what it saved, so no server is watched. Open CraftyCtrl to try again.</string>
+    <string name="login_not_removed">The login couldn\'t be deleted from this phone, so nothing changed. Is the storage full?</string>
 </resources>

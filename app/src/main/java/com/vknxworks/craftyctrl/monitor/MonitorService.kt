@@ -18,6 +18,7 @@ import com.vknxworks.craftyctrl.data.AppSettings
 import com.vknxworks.craftyctrl.data.CraftyApi
 import com.vknxworks.craftyctrl.data.CraftyException
 import com.vknxworks.craftyctrl.data.CredentialStore
+import com.vknxworks.craftyctrl.data.Saved
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,6 +90,11 @@ class MonitorService : Service() {
 
     private suspend fun run() {
         while (scope.isActive) {
+            if (Saved.unreadable(this)) {
+                Alerts.unreadable(this)
+                stopSelf()
+                return
+            }
             val settings = AppSettings(this)
             val store = CredentialStore(this)
             val session = store.load()
@@ -197,6 +203,9 @@ class MonitorService : Service() {
          * 15-minute background check, and the ntfy registration. Call from the foreground.
          */
         fun sync(context: Context) {
+            // Not known what was chosen: the check every 15 minutes stays as it is, and says so when it can't go on.
+            if (Saved.unreadable(context)) return
+            Alerts.readable(context)
             val settings = AppSettings(context)
             val signedIn = CredentialStore(context).load() != null
             val intent = Intent(context, MonitorService::class.java)

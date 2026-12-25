@@ -12,6 +12,7 @@ import com.vknxworks.craftyctrl.data.AppSettings
 import com.vknxworks.craftyctrl.data.CraftyApi
 import com.vknxworks.craftyctrl.data.CraftyException
 import com.vknxworks.craftyctrl.data.CredentialStore
+import com.vknxworks.craftyctrl.data.Saved
 import com.vknxworks.craftyctrl.push.PushEvent
 import com.vknxworks.craftyctrl.str
 import kotlinx.coroutines.CoroutineScope
@@ -62,6 +63,8 @@ class CheckJob : JobService() {
     }
 
     private suspend fun work(event: PushEvent?) {
+        // This check was set while the settings could be read, so alerts were wanted.
+        if (Saved.unreadable(this)) return Alerts.unreadable(this)
         val settings = AppSettings(this)
         val store = CredentialStore(this)
         val session = store.load() ?: return

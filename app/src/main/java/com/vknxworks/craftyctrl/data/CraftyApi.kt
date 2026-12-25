@@ -273,11 +273,14 @@ class CraftyApi(
                 "location" to folder,
             ).plus(extra).forEach { (k, v) -> b.header(k, v) }
             b.post(body.toRequestBody(OCTET))
-            return try {
-                client(baseUrl).newCall(b.build()).execute().use { it.code to it.body?.string().orEmpty() }
+            var elsewhere: CraftyException? = null
+            val answer = try {
+                client(baseUrl).newCall(b.build()).execute().use { elsewhere = redirected(it, "POST"); it.code to it.body?.string().orEmpty() }
             } catch (e: IOException) {
                 throw networkError(e)
             }
+            elsewhere?.let { throw it }
+            return answer
         }
 
         fun check(code: Int, text: String) {
@@ -692,6 +695,7 @@ class CraftyApi(
         }
 
         response.use { resp ->
+            if (once != null) redirected(resp, method)?.let { throw it }
             val text = try {
                 resp.body?.string().orEmpty()
             } catch (e: IOException) {
@@ -784,6 +788,10 @@ class CraftyApi(
             Tls.isCertificateError(e) -> CraftyException(0, "CERT", str(R.string.secure_connection_failed_android_doesn_t))
             else -> CraftyException(0, "NETWORK", networkMessage(e))
         }
+
+        /** Not null when the panel sent the change on elsewhere: it wasn't carried out, whatever the answer says. */
+        private fun redirected(answer: okhttp3.Response, method: String): CraftyException? =
+            if (turnedIntoARead(answer, method)) CraftyException(answer.code, "REDIRECTED", str(R.string.error_change_redirected, answer.request.url.host)) else null
 
         /** [networkError], or that it isn't known whether a change was carried out: it went out and no answer came. */
         private fun noAnswer(e: IOException, once: Once?, path: String): CraftyException =

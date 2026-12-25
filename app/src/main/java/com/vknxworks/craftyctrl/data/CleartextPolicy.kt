@@ -20,7 +20,7 @@ import com.vknxworks.craftyctrl.str
  * be redirected down to HTTP, and the login is never sent over HTTP to a host the user didn't accept.
  */
 object CleartextPolicy {
-    private const val PREFS = "cleartext_policy"
+    const val PREFS = "cleartext_policy"
     private const val KEY_ALLOWED = "allowed_origins"
 
     private val allowed: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -30,7 +30,7 @@ object CleartextPolicy {
 
     /** Loads the accepted panels. Called once at start-up. */
     fun init(context: Context) {
-        val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = com.vknxworks.craftyctrl.data.lock.TwicePrefs.of(context.applicationContext, PREFS)
         prefs = p
         allowed.clear()
         allowed += p.getStringSet(KEY_ALLOWED, emptySet()).orEmpty()

@@ -156,7 +156,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     fun removePanel(panel: com.vknxworks.craftyctrl.data.SavedPanel) {
         viewModelScope.launch {
             otherPanels = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                store.removeOther(panel)
+                if (!store.removeOther(panel)) tellNotRemoved()
                 if (!store.usesAddress(panel.baseUrl)) com.vknxworks.craftyctrl.data.CertPins.forget(panel.baseUrl)
                 store.others()
             }
@@ -266,8 +266,27 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** After [com.vknxworks.craftyctrl.data.Saved] could be read again, or started over: what is saved now counts. */
+    suspend fun readAgain() {
+        val token = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { store.token() }
+        com.vknxworks.craftyctrl.data.lock.Lock.liveToken = token
+        otherPanels = store.others()
+        signIns++
+        session = store.load()
+    }
+
+    private fun tellNotRemoved() {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(getApplication<Application>(), str(R.string.login_not_removed), android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** [reason]: why, when it wasn't the user who signed out. */
     fun signOut(reason: String? = null) {
-        store.clear()
+        val gone = store.clear()
+        // Asked for, and the login is still on the phone: at the next start you'd be signed in again. So nothing changes.
+        if (!gone && reason == null) return tellNotRemoved()
+        if (reason == null) store.dropAsides()
         otherPanels = store.others()
         loginLost = false
         signingInAgain = false

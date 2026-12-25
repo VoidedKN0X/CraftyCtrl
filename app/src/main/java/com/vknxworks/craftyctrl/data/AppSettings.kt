@@ -15,7 +15,7 @@ import javax.crypto.spec.PBEKeySpec
  */
 class AppSettings(context: Context) {
     private val appContext = context.applicationContext
-    private val prefs = context.applicationContext.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+    private val prefs = com.vknxworks.craftyctrl.data.lock.TwicePrefs.of(context.applicationContext, PREFS)
 
     // ------------------------------------------------------------ app lock
 
@@ -37,14 +37,14 @@ class AppSettings(context: Context) {
         }
         set(v) = prefs.edit().putInt(KEY_LOCK_AFTER, v).apply()
 
-    /** FLAG_SECURE for the whole app: screenshots and screen recordings show a blank screen. Off by default. */
+    /** FLAG_SECURE for the whole app: screenshots and screen recordings show a blank screen. Off by default; on while the settings can't be read. */
     var hideScreenshots: Boolean
-        get() = prefs.getBoolean(KEY_HIDE_SCREENSHOTS, false)
+        get() = prefs.unreadable || prefs.getBoolean(KEY_HIDE_SCREENSHOTS, false)
         set(v) = prefs.edit().putBoolean(KEY_HIDE_SCREENSHOTS, v).apply()
 
-    /** A blank card in the recent-apps view instead of the app. Off by default. */
+    /** A blank card in the recent-apps view instead of the app. Off by default; on while the settings can't be read. */
     var hideRecents: Boolean
-        get() = prefs.getBoolean(KEY_HIDE_RECENTS, false)
+        get() = prefs.unreadable || prefs.getBoolean(KEY_HIDE_RECENTS, false)
         set(v) = prefs.edit().putBoolean(KEY_HIDE_RECENTS, v).apply()
 
     /**
@@ -216,6 +216,7 @@ class AppSettings(context: Context) {
     private fun unb64(s: String): ByteArray = Base64.decode(s, Base64.NO_WRAP)
 
     companion object {
+        const val PREFS = "app_settings"
         const val ALERT_MODE_MONITOR = "monitor"
         const val ALERT_MODE_PUSH = "push"
         private const val KEY_PUSH = "push_enabled"

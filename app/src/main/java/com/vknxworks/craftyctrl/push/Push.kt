@@ -86,6 +86,8 @@ object Push {
 
     /** At start-up: registers with ntfy again, which keeps the same address and recovers from a reinstalled ntfy. */
     fun start(context: Context) {
+        // Without the token from before, ntfy would give another address, and the panel posts to the old one.
+        if (com.vknxworks.craftyctrl.data.Saved.unreadable(context)) return
         val enabled = AppSettings(context).pushEnabled
         load(context, enabled)
         if (enabled && UnifiedPush.isNtfyInstalled(context)) UnifiedPush.register(context, context.getString(R.string.app_name))
