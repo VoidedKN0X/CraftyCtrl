@@ -21,9 +21,6 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 import com.vknxworks.craftyctrl.R
@@ -161,10 +158,10 @@ class CraftyApi(
     suspend fun browse(serverId: String, path: String): FileResult {
         val withPage = buildJsonObject { put("page", "files"); put("path", path) }
         val root = try {
-            call("POST", "/servers/$serverId/files", jsonBody(withPage))
+            call("POST", "/servers/$serverId/files", jsonBody(withPage), reads = true)
         } catch (e: CraftyException) {
             if (e.httpCode != 400) throw e
-            call("POST", "/servers/$serverId/files", jsonBody(buildJsonObject { put("path", path) }))
+            call("POST", "/servers/$serverId/files", jsonBody(buildJsonObject { put("path", path) }), reads = true)
         }
         return parseFileResult(root, path)
     }
@@ -673,28 +670,32 @@ class CraftyApi(
         method: String,
         path: String,
         body: RequestBody? = null,
+        /** Only reads, although it isn't a GET: may be asked again when the connection ends before the answer. */
+        reads: Boolean = false,
     ): JsonElement = withContext(Dispatchers.IO) {
         val url = "$baseUrl/api/v2$path".toHttpUrlOrNull()
             ?: throw CraftyException(0, "BAD_URL", str(R.string.that_panel_address_isn_t_a))
 
+        // Everything that changes something goes out once, a deletion as well: a second one would answer "not found".
+        val once = if (method == "GET" || reads) null else body?.let(::Once) ?: Once()
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json")
             .apply { token?.let { header("Authorization", "Bearer $it") } }
-            .method(method, body ?: if (method == "GET" || method == "DELETE") null else ByteArray(0).toRequestBody())
+            .method(method, once ?: body)
             .build()
 
         val response = try {
             client(baseUrl).newCall(request).execute()
         } catch (e: IOException) {
-            throw networkError(e)
+            throw noAnswer(e, once, path)
         }
 
         response.use { resp ->
             val text = try {
                 resp.body?.string().orEmpty()
             } catch (e: IOException) {
-                throw networkError(e)
+                throw noAnswer(e, once, path)
             }
             val root = runCatching { json.parseToJsonElement(text) }.getOrNull()
             val obj = root as? JsonObject
@@ -783,6 +784,13 @@ class CraftyApi(
             Tls.isCertificateError(e) -> CraftyException(0, "CERT", str(R.string.secure_connection_failed_android_doesn_t))
             else -> CraftyException(0, "NETWORK", networkMessage(e))
         }
+
+        /** [networkError], or that it isn't known whether a change was carried out: it went out and no answer came. */
+        private fun noAnswer(e: IOException, once: Once?, path: String): CraftyException =
+            if (once?.sent == true && path != "/auth/login") CraftyException(0, NO_ANSWER, str(R.string.no_answer_outcome_unknown)) else networkError(e)
+
+        /** [CraftyException.errorCode] of a change that went out without an answer: it may have been carried out. */
+        const val NO_ANSWER = "NO_ANSWER"
 
         /** The panel's client without the 30-second limit on a whole request, for downloads. */
         private val httpDownloads by lazy {
@@ -883,12 +891,13 @@ class CraftyApi(
             return if (!data.isNullOrBlank() && data != err) "$base ($data)" else base
         }
 
-        private fun networkMessage(e: IOException): String = when (e) {
-            is UnknownHostException -> str(R.string.can_t_find_that_host_check)
-            is SSLException -> str(R.string.secure_connection_failed_android_doesn_t)
-            is SocketTimeoutException -> str(R.string.crafty_took_too_long_to_respond)
-            is ConnectException -> str(R.string.couldn_t_connect_is_crafty_reachable)
-            else -> e.message?.takeIf { it.isNotBlank() } ?: str(R.string.network_error)
+        private fun networkMessage(e: IOException): String = when (NetFailure.kind(e)) {
+            NetFailure.Kind.UNKNOWN_HOST -> str(R.string.can_t_find_that_host_check)
+            NetFailure.Kind.TIMEOUT -> str(R.string.crafty_took_too_long_to_respond)
+            NetFailure.Kind.REFUSED, NetFailure.Kind.NO_ROUTE -> str(R.string.couldn_t_connect_is_crafty_reachable)
+            NetFailure.Kind.CLOSED, NetFailure.Kind.INTERRUPTED -> str(R.string.network_error)
+            null -> if (e is SSLException) str(R.string.secure_connection_failed_android_doesn_t)
+                else e.message?.takeIf { it.isNotBlank() } ?: str(R.string.network_error)
         }
     }
 }

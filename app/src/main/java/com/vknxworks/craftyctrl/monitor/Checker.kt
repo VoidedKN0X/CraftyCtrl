@@ -66,10 +66,14 @@ object Checker {
         val wasRunningBeforeStop: Boolean = false,
     )
 
+    /** Snapshots that couldn't be encrypted: the phone's secure storage didn't answer. Never saved unencrypted. */
+    private val held = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** Forgets what earlier checks saw (signing out, or alerts turned off), so the next check starts fresh. */
     fun reset(context: Context) {
+        held.clear()
         prefs(context).edit().clear().apply()
     }
 
@@ -93,7 +97,7 @@ object Checker {
             val playerServers = settings.playerAlertServers
             val p = prefs(context)
             val edit = p.edit()
-            // The key the saved snapshots are encrypted with; without one they're saved the ordinary way, as before.
+            // The key the saved snapshots are encrypted with; without one they stay in memory ([held]).
             val dataKey = withContext(Dispatchers.IO) { DataAtRest.key(context) }
             var running = 0
             var playersOnline = 0
@@ -102,7 +106,8 @@ object Checker {
                 // Unknown or half-filled replies change nothing, so they can't cause false alerts.
                 if (stats == null || !stats.runningReported) continue
                 val stored = p.getString(server.id, null)
-                val storedPlain = stored?.let { SealedText.open(dataKey, it) }
+                val waiting = held[server.id]
+                val storedPlain = waiting ?: stored?.let { SealedText.open(dataKey, it) }
                 val before = storedPlain?.let(::decode)
                 var now = snapshotOf(stats)
                 if (before != null) {
@@ -114,9 +119,13 @@ object Checker {
                 playersOnline += now.online
                 val encoded = encode(now)
                 // An encrypted copy looks different every time it's made, so it's only written again when the
-                // snapshot changed, or to encrypt a copy that was saved the ordinary way.
-                if (storedPlain != encoded || (dataKey != null && stored != null && !SealedText.isSealed(stored))) {
-                    edit.putString(server.id, SealedText.seal(dataKey, encoded))
+                // snapshot changed, or to encrypt one that waited for a key or that an earlier version saved unencrypted.
+                if (storedPlain != encoded || waiting != null || (stored != null && !SealedText.isSealed(stored))) {
+                    val sealed = SealedText.seal(dataKey, encoded)
+                    if (sealed == null) held[server.id] = encoded else {
+                        edit.putString(server.id, sealed)
+                        held.remove(server.id)
+                    }
                 }
                 if (before == null) continue // first sighting is the baseline, not an event
 
@@ -135,6 +144,9 @@ object Checker {
                     playerChanges(context, api, server.id, server.name, before, now)
                 }
             }
+            // Earlier versions could save a snapshot unencrypted. One of a server that has gone is never checked again,
+            // so it would stay that way.
+            goneUnencrypted(p.all, servers.map { it.id }).forEach { edit.remove(it) }
             edit.apply()
             CheckSummary(servers.size, running, playersOnline, confirmSoon)
         }
@@ -203,6 +215,14 @@ object Checker {
         )
     }.getOrNull()
 }
+
+/**
+ * The saved checks to remove: unencrypted ones of servers that aren't in the panel's list ([listed]) any more. An empty
+ * list removes nothing, because it can also be a reply that went wrong, and a list that couldn't be read never gets here.
+ */
+internal fun goneUnencrypted(saved: Map<String, *>, listed: Collection<String>): List<String> =
+    if (listed.isEmpty()) emptyList()
+    else saved.filter { (name, value) -> value is String && name !in listed && !SealedText.isSealed(value) }.keys.toList()
 
 /**
  * When a server that stopped is worth an alert. A restart passes through "stopped" for one check, so a stop only

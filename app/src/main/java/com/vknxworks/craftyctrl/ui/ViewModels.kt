@@ -505,16 +505,22 @@ class ServerListViewModel(private val api: CraftyApi) : ViewModel() {
         viewModelScope.launch {
             broadcasting = true
             val targets = rows.filter { it.stats?.running == true }
-            val failed = targets.map { r ->
-                async { r.summary.name to runCatching { api.sendCommand(r.summary.id, "say $msg") }.isSuccess }
-            }.awaitAll().filter { !it.second }.map { it.first }
+            val failures = targets.map { r ->
+                async { r.summary.name to runCatching { api.sendCommand(r.summary.id, "say $msg") }.exceptionOrNull() }
+            }.awaitAll().filter { it.second != null }
+            // Sent, but without an answer: that isn't the same as not sent.
+            val (unsure, notSent) = failures.partition { (it.second as? CraftyException)?.errorCode == CraftyApi.NO_ANSWER }
+            val failed = notSent.map { it.first }
             broadcasting = false
             onDone()
             messages.send(
                 when {
                     targets.isEmpty() -> str(R.string.no_servers_are_running)
-                    failed.isEmpty() -> plural(R.plurals.sent_to_servers, targets.size, targets.size)
-                    else -> str(R.string.couldn_t_send_to_x, failed.joinToString())
+                    failures.isEmpty() -> plural(R.plurals.sent_to_servers, targets.size, targets.size)
+                    else -> listOfNotNull(
+                        failed.takeIf { it.isNotEmpty() }?.let { str(R.string.couldn_t_send_to_x, it.joinToString()) },
+                        unsure.takeIf { it.isNotEmpty() }?.let { l -> l.joinToString { it.first } + ": " + str(R.string.no_answer_outcome_unknown) },
+                    ).joinToString(" ")
                 },
             )
         }

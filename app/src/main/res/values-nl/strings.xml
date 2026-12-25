@@ -249,6 +249,7 @@
     <string name="crafty_took_too_long_to_respond">Crafty deed er te lang over om te antwoorden.</string>
     <string name="couldn_t_connect_is_crafty_reachable">Verbinden lukte niet. Is Crafty bereikbaar vanaf dit netwerk?</string>
     <string name="network_error">Netwerkfout.</string>
+    <string name="no_answer_outcome_unknown">Crafty antwoordde niet, dus het is niet zeker of dit is uitgevoerd. Kijk het eerst na voor je het opnieuw doet.</string>
     <string name="unlock_craftyctrl_first">Ontgrendel eerst CraftyCtrl</string>
     <string name="disk">Schijf</string>
     <string name="level_x">Niveau %1$s</string>

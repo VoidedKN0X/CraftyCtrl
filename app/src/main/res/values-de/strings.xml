@@ -255,6 +255,7 @@
     <string name="crafty_took_too_long_to_respond">Crafty hat zu lange für die Antwort gebraucht.</string>
     <string name="couldn_t_connect_is_crafty_reachable">Verbindung nicht möglich. Ist Crafty aus diesem Netzwerk erreichbar?</string>
     <string name="network_error">Netzwerkfehler.</string>
+    <string name="no_answer_outcome_unknown">Crafty hat nicht geantwortet, daher ist nicht sicher, ob das ausgeführt wurde. Sieh erst nach, bevor du es noch einmal machst.</string>
     <string name="unlock_craftyctrl_first">Entsperre zuerst CraftyCtrl</string>
     <string name="disk">Festplatte</string>
     <string name="level_x">Stufe %1$s</string>

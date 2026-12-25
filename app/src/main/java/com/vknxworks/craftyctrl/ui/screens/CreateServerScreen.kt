@@ -78,6 +78,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.vknxworks.craftyctrl.data.CraftyApi
+import com.vknxworks.craftyctrl.data.CraftyException
 import com.vknxworks.craftyctrl.data.ServerSummary
 import com.vknxworks.craftyctrl.ui.ErrorBanner
 import com.vknxworks.craftyctrl.ui.SectionLabel
@@ -202,7 +203,7 @@ class CreateServerViewModel(private val api: CraftyApi) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                str(R.string.created_but_starting_failed_x, e.message)
+                if ((e as? CraftyException)?.errorCode == CraftyApi.NO_ANSWER) e.message else str(R.string.created_but_starting_failed_x, e.message)
             }
             step = CreateStep.Done(id, name, note == null, note)
         }

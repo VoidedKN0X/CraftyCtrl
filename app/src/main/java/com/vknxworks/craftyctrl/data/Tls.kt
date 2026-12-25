@@ -1,21 +1,23 @@
 package com.vknxworks.craftyctrl.data
 
 import android.content.Context
+import okhttp3.Call
+import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
-import java.net.InetSocketAddress
+import okhttp3.Request
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.CertPathValidatorException
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLPeerUnverifiedException
-import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import com.vknxworks.craftyctrl.R
@@ -99,28 +101,39 @@ object Tls {
      * Reads the certificate a server presents, without trusting it: the handshake is aborted as soon as
      * the chain arrives, so nothing (no login, no token) is ever sent.
      */
-    fun fetchLeaf(host: String, port: Int): X509Certificate {
+    fun fetchLeaf(host: String, port: Int, dns: Dns = Dns.SYSTEM): X509Certificate {
         var chain: Array<out X509Certificate>? = null
+        var call: Call? = null
         val capture = object : X509TrustManager {
             override fun checkClientTrusted(c: Array<out X509Certificate>?, authType: String?) {
                 throw CertificateException()
             }
             override fun checkServerTrusted(c: Array<out X509Certificate>?, authType: String?) {
                 chain = c
+                // That is all there is to know: not on to the other addresses, which may lead nowhere.
+                call?.cancel()
                 throw Captured()
             }
             override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
         }
         val ctx = SSLContext.getInstance("TLS")
         ctx.init(null, arrayOf<javax.net.ssl.TrustManager>(capture), null)
-        val raw = java.net.Socket()
+        // Through OkHttp, like every other request: with several addresses, one that leads nowhere holds nothing up.
+        val client = OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(30, TimeUnit.SECONDS)
+            .sslSocketFactory(ctx.socketFactory, capture)
+            .followRedirects(false)
+            .dns(dns)
+            .build()
         try {
-            raw.connect(InetSocketAddress(host, port), 10_000)
-            raw.soTimeout = 10_000
-            val s = ctx.socketFactory.createSocket(raw, host, port, true) as SSLSocket
-            try { s.startHandshake() } catch (e: Exception) { if (chain == null) throw e } finally { runCatching { s.close() } }
+            call = client.newCall(Request.Builder().url(HttpUrl.Builder().scheme("https").host(host).port(port).build()).build())
+            call.execute().close()
+        } catch (e: Exception) {
+            if (chain == null) throw e
         } finally {
-            runCatching { raw.close() }
+            client.connectionPool.evictAll()
         }
         return chain?.firstOrNull() ?: throw CertificateException(str(R.string.cert_none))
     }
