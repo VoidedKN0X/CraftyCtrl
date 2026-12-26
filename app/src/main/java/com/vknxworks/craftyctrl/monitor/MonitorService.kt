@@ -116,7 +116,7 @@ class MonitorService : Service() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: CraftyException) {
-                if (e.httpCode == 401) {
+                if (e.loginRefused) {
                     Alerts.paused(this)
                     stopSelf()
                     return

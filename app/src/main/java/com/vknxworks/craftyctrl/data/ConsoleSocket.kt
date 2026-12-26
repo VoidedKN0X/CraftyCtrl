@@ -98,8 +98,9 @@ class ConsoleSocket(
                 if (!closedByUs) listener.onClosed(code == UNAUTHORIZED || code == 4001 || code == 1008)
             }
 
+            // Crafty refuses a login after the socket is open, with a close code. An answer before that can be of a proxy in between.
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (!closedByUs) listener.onClosed(response?.code == 401 || response?.code == 403)
+                if (!closedByUs) listener.onClosed(false)
             }
         })
         return true

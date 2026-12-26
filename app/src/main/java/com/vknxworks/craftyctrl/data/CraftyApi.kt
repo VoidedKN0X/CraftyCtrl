@@ -30,7 +30,20 @@ class CraftyException(
     val httpCode: Int,
     val errorCode: String,
     message: String,
-) : Exception(message)
+) : Exception(message) {
+    /** Crafty itself refused the login. A 401 of a page in between (a proxy or VPN) isn't that: the login stays. */
+    val loginRefused: Boolean get() = httpCode == 401 && errorCode != NOT_CRAFTYS
+
+    companion object {
+        private const val NOT_CRAFTYS = "HTTP_401"
+
+        /** What an answer with an error is called. A 401 counts only in Crafty's own form: "status":"error" and its name. */
+        internal fun nameOf(code: Int, answer: JsonObject?): String {
+            val own = answer?.takeIf { code != 401 || it.str("status") == "error" }?.str("error")
+            return own?.takeIf { it.isNotEmpty() } ?: "HTTP_$code"
+        }
+    }
+}
 
 /**
  * Thin client for Crafty Controller 4's REST API (v2).
@@ -402,8 +415,7 @@ class CraftyApi(
                     // Newer versions answer a missing id with this 403. Without the right to see schedules, the list above was refused already.
                     lookupsWork = true
                 } else if (code == 401) {
-                    main.post { onUnauthorized() }
-                    throw CraftyException(401, "HTTP_401", str(R.string.not_signed_in_or_the_session))
+                    throw refusal(code, runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull())
                 }
             }
             start += TASK_PROBE_BATCH
@@ -649,9 +661,7 @@ class CraftyApi(
                     // An error comes back as Crafty's usual JSON, not as a file.
                     val text = runCatching { body?.string().orEmpty() }.getOrDefault("")
                     val obj = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
-                    if (resp.code == 401) main.post { onUnauthorized() }
-                    val code = obj?.str("error") ?: "HTTP_${resp.code}"
-                    throw CraftyException(resp.code, code, describeError(resp.code, code, obj?.str("error_data")))
+                    throw refusal(resp.code, obj)
                 }
                 try {
                     Download.copy(body.byteStream(), name, zip, type, body.contentLength(), open, onProgress)
@@ -664,6 +674,14 @@ class CraftyApi(
         } finally {
             handle?.dispose()
         }
+    }
+
+    /** The error of an answer; when Crafty itself refused the login, the app's screens are told. */
+    private fun refusal(code: Int, answer: JsonObject?): CraftyException {
+        val name = CraftyException.nameOf(code, answer)
+        val e = CraftyException(code, name, describeError(code, name, answer?.str("error_data")))
+        if (e.loginRefused) main.post { onUnauthorized() }
+        return e
     }
 
     private suspend fun call(
@@ -703,9 +721,7 @@ class CraftyApi(
             val obj = root as? JsonObject
 
             if (!resp.isSuccessful || obj?.str("status") == "error") {
-                if (resp.code == 401) main.post { onUnauthorized() }
-                val code = obj?.str("error") ?: "HTTP_${resp.code}"
-                throw CraftyException(resp.code, code, describeError(resp.code, code, obj?.str("error_data")))
+                throw refusal(resp.code, obj)
             }
 
             root ?: throw CraftyException(
@@ -902,6 +918,7 @@ class CraftyApi(
         private fun describeError(code: Int, err: String, data: String?): String {
             val upper = err.uppercase()
             val base = when {
+                code == 401 && err == "HTTP_401" -> return str(R.string.got_a_response_that_isn_t)
                 "TOTP" in upper || "MFA" in upper || "2FA" in upper -> str(R.string.a_valid_2fa_code_is_required)
                 "CRED" in upper || "PASSWORD" in upper || "INCORRECT" in upper -> str(R.string.wrong_username_or_password)
                 code == 401 -> str(R.string.not_signed_in_or_the_session)

@@ -221,7 +221,7 @@ class SessionViewModel(app: Application, private val saved: androidx.lifecycle.S
                 signIns++
                 session = s
             } catch (e: Exception) {
-                loginError = if (e is CraftyException && e.httpCode in listOf(401, 403) && mode == AuthMode.API_KEY) {
+                loginError = if (e is CraftyException && (e.loginRefused || e.httpCode == 403) && mode == AuthMode.API_KEY) {
                     str(R.string.crafty_rejected_that_api_key)
                 } else {
                     e.userMessage()

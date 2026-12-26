@@ -76,7 +76,7 @@ class CheckJob : JobService() {
             val summary = Checker.check(this, api, settings)
             if (summary.confirmSoon) confirmLater(this)
         } catch (e: CraftyException) {
-            if (e.httpCode == 401) Alerts.paused(this)
+            if (e.loginRefused) Alerts.paused(this)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
