@@ -218,6 +218,7 @@ class SessionViewModel(app: Application, private val saved: androidx.lifecycle.S
                 addingPanel = false
                 loginLost = false
                 signingInAgain = false
+                replacingLogin = false
                 signIns++
                 session = s
             } catch (e: Exception) {
@@ -258,8 +259,18 @@ class SessionViewModel(app: Application, private val saved: androidx.lifecycle.S
         signingInAgain = true
     }
 
+    /** The same form, asked for after Crafty refused the saved login. That one stays until another one works. */
+    var replacingLogin by mutableStateOf(false)
+        private set
+
+    fun replaceLogin() {
+        loginError = null
+        replacingLogin = true
+    }
+
     fun notNow() {
         loginError = null
+        replacingLogin = false
         certPrompt = null
         signingInAgain = false
     }
@@ -305,6 +316,7 @@ class SessionViewModel(app: Application, private val saved: androidx.lifecycle.S
         otherPanels = store.others()
         loginLost = false
         signingInAgain = false
+        replacingLogin = false
         addingPanel = false
         com.vknxworks.craftyctrl.data.lock.Lock.liveToken = null
         session = null
@@ -326,6 +338,10 @@ class ServerListViewModel(private val api: CraftyApi) : ViewModel() {
     var refreshing by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
+        private set
+
+    /** Crafty refuses the login itself. */
+    var denied by mutableStateOf(false)
         private set
 
     var host by mutableStateOf<HostStats?>(null)
@@ -512,7 +528,10 @@ class ServerListViewModel(private val api: CraftyApi) : ViewModel() {
             // requests each, so the list is shown first and the versions are filled in when they arrive.
             val missing = servers.zip(stats).filter { (s, st) -> st?.version == null && s.id !in fallbackVersions }.map { it.first }
             rows = build()
+            // After an error the host's numbers may be allowed again.
+            if (error != null) hostDenied = false
             error = null
+            denied = false
             if (missing.isNotEmpty()) {
                 loading = false
                 val found = coroutineScope {
@@ -523,6 +542,7 @@ class ServerListViewModel(private val api: CraftyApi) : ViewModel() {
             }
         } catch (e: Exception) {
             error = e.userMessage()
+            denied = e is CraftyException && e.accessDenied
         } finally {
             loading = false
         }

@@ -34,6 +34,14 @@ class LoginRefusedTest {
         assertEquals("HTTP_401", error(401, """{"error":"login_required"}""").errorCode)
     }
 
+    @Test fun anExpiredTokenIsToldAndAMissingRightIsNot() {
+        assertTrue(error(403, """{"status":"error","error":"ACCESS_DENIED","info":"You were denied access"}""").accessDenied)
+        for ((code, body) in listOf(403 to """{"status":"error","error":"NOT_AUTHORIZED"}""", 403 to "<html></html>", 401 to """{"error":"ACCESS_DENIED"}""")) {
+            assertFalse("$code $body", error(code, body).accessDenied)
+        }
+        assertFalse(error(403, """{"status":"error","error":"ACCESS_DENIED"}""").loginRefused)
+    }
+
     @Test fun otherErrorsKeepTheirName() {
         assertEquals("NOT_AUTHORIZED", error(403, """{"status":"error","error":"NOT_AUTHORIZED"}""").errorCode)
         assertEquals("OLD_FORM", error(400, """{"error":"OLD_FORM"}""").errorCode)

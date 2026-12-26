@@ -889,6 +889,8 @@
     <string name="unit_days">jours</string>
     <string name="alerts_paused">Alertes serveur en pause</string>
     <string name="alerts_paused_body">Crafty a déconnecté ce téléphone. Ouvrez l\'application pour vous reconnecter.</string>
+    <string name="crafty_refuses_sign_in">Crafty refuse la connexion</string>
+    <string name="crafty_refuses_sign_in_body">Pas d\'alertes serveur pour l\'instant. Ouvrez l\'application pour vérifier.</string>
     <string name="x_crashed">%1$s a planté</string>
     <string name="x_stopped">%1$s s\'est arrêté</string>
     <string name="the_server_is_no_longer_running">Le serveur ne tourne plus.</string>

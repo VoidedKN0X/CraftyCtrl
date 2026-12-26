@@ -34,6 +34,12 @@ class CraftyException(
     /** Crafty itself refused the login. A 401 of a page in between (a proxy or VPN) isn't that: the login stays. */
     val loginRefused: Boolean get() = httpCode == 401 && errorCode != NOT_CRAFTYS
 
+    /**
+     * What Crafty 4 says to a token that expired or was taken back, and also when checking it went wrong for a moment. So it
+     * is told, and the login stays. A right that is missing is "NOT_AUTHORIZED".
+     */
+    val accessDenied: Boolean get() = httpCode == 403 && errorCode == "ACCESS_DENIED"
+
     companion object {
         private const val NOT_CRAFTYS = "HTTP_401"
 

@@ -99,6 +99,8 @@ fun ServerListScreen(
     onCreate: () -> Unit,
     /** Set when the saved login can't be read any more: nothing can be fetched before signing in again. */
     onSignInAgain: (() -> Unit)? = null,
+    /** Asked for when Crafty refuses the login. */
+    onReplaceLogin: () -> Unit = {},
 ) {
     val vm: ServerListViewModel = viewModel(factory = viewModelFactory { initializer { ServerListViewModel(api) } })
     // The list asks for every server at once, so it refreshes a little less often than one server.
@@ -155,6 +157,7 @@ fun ServerListScreen(
                         0 -> ServersTab(
                             vm, host, islandSpace, onOpen,
                             onBroadcast = { broadcastOpen = true }, onCreate = onCreate, username = username, onYou = onYou, onSignInAgain = onSignInAgain,
+                            onReplaceLogin = onReplaceLogin,
                         )
                         else -> HostTab(vm, host, islandSpace, username, onYou)
                     }
@@ -215,6 +218,7 @@ private fun ServersTab(
     onOpen: (ServerSummary) -> Unit,
     onBroadcast: () -> Unit,
     onSignInAgain: (() -> Unit)?,
+    onReplaceLogin: () -> Unit,
     onCreate: () -> Unit,
     username: String?,
     onYou: () -> Unit,
@@ -266,7 +270,10 @@ private fun ServersTab(
                     EmptyState(stringResource(R.string.login_lost_title), stringResource(R.string.login_lost_body), stringResource(R.string.login_lost_title), onAction = onSignInAgain)
                 }
                 vm.error != null && vm.rows.isEmpty() -> item(key = "error") {
-                    EmptyState(stringResource(R.string.can_t_reach_crafty), vm.error!!, stringResource(R.string.retry), onAction = vm::refreshNow)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        EmptyState(stringResource(if (vm.denied) R.string.crafty_refuses_sign_in else R.string.can_t_reach_crafty), vm.error!!, stringResource(R.string.retry), onAction = vm::refreshNow)
+                        if (vm.denied) TextButton(onClick = onReplaceLogin) { Text(stringResource(R.string.login_lost_title)) }
+                    }
                 }
                 vm.loading && vm.rows.isEmpty() -> item(key = "loading") {
                     Box(Modifier.fillMaxWidth().height(320.dp), Alignment.Center) { CircularProgressIndicator() }
@@ -277,6 +284,7 @@ private fun ServersTab(
                 else -> {
                     item(key = "overview") { ServersOverview(vm, Modifier.padding(bottom = 22.dp)) }
                     vm.error?.let { message -> item(key = "error-banner") { ErrorBanner(message, Modifier.padding(bottom = 12.dp), onRetry = vm::refreshNow) } }
+                    if (vm.denied) item(key = "replace-login") { TextButton(onClick = onReplaceLogin, modifier = Modifier.padding(bottom = 12.dp)) { Text(stringResource(R.string.login_lost_title)) } }
                     item(key = "list-head") {
                         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.servers), style = MaterialTheme.typography.titleMedium, color = CtrlColors.Text, modifier = Modifier.weight(1f))

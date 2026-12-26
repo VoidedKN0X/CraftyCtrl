@@ -12,6 +12,7 @@ CHECKED_LINE
 
 ### Fixed
 - **Your login is no longer deleted because of a page that isn't Crafty's.** When a proxy or VPN in between answered with its own "sign in first" (401), CraftyCtrl signed you out and deleted the saved login, and server alerts stopped. Now only Crafty's own refusal does that. Anything else says "Got a response that isn't from Crafty", and your login and the alerts stay.
+- **When Crafty refuses the sign-in, CraftyCtrl now says so.** Crafty answers an expired login or a removed key with "access denied" (403). Server alerts then stayed silent without a word. Now you get one notification, the checks go on, and the first page offers to sign in again. Your saved login stays until another one works.
 - **A very large upload no longer fails at the end.** Crafty puts the file together after the last piece and only answers then. CraftyCtrl waited 30 seconds for that; now it waits up to ten minutes.
 - **A server without schedules shows an empty list** with versions of Crafty that can't list them and say "not authorized" about a schedule that isn't there. Before, it said that this version can't list schedules.
 - When the phone's secure storage doesn't answer for a moment while you turn the lock off, the lock stays on. Before, a sign-in could be left behind that could never be opened again. This was found by reading the code, never seen.

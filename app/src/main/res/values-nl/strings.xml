@@ -883,6 +883,8 @@
     <string name="unit_days">dagen</string>
     <string name="alerts_paused">Servermeldingen gepauzeerd</string>
     <string name="alerts_paused_body">Crafty heeft deze telefoon afgemeld. Open de app om je opnieuw aan te melden.</string>
+    <string name="crafty_refuses_sign_in">Crafty weigert de aanmelding</string>
+    <string name="crafty_refuses_sign_in_body">Intussen geen servermeldingen. Open de app om te kijken.</string>
     <string name="x_crashed">%1$s is gecrasht</string>
     <string name="x_stopped">%1$s is gestopt</string>
     <string name="the_server_is_no_longer_running">De server draait niet meer.</string>

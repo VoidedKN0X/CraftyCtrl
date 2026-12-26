@@ -182,7 +182,7 @@ private fun AppRoot(
                 // Adding another panel: the sign-in form, with the lock still on top of it like any other screen.
                 androidx.activity.compose.BackHandler { sessionVm.cancelAddPanel() }
                 LoginScreen(sessionVm, adding = true)
-            } else if (sessionVm.loginLost && sessionVm.signingInAgain) {
+            } else if (sessionVm.loginLost && sessionVm.signingInAgain || sessionVm.replacingLogin) {
                 androidx.activity.compose.BackHandler { sessionVm.notNow() }
                 LoginScreen(sessionVm, again = true)
             } else {
@@ -262,6 +262,7 @@ private fun AppContent(session: Session, sessionVm: SessionViewModel) {
                     onYou = { nav.go(entry, "you") },
                     onCreate = { nav.go(entry, "create") },
                     onSignInAgain = if (sessionVm.loginLost) sessionVm::signInAgain else null,
+                    onReplaceLogin = sessionVm::replaceLogin,
                 )
             }
             composable("create") { entry ->

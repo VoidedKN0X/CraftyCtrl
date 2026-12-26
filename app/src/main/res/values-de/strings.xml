@@ -889,6 +889,8 @@
     <string name="unit_days">Tage</string>
     <string name="alerts_paused">Serverwarnungen pausiert</string>
     <string name="alerts_paused_body">Crafty hat dieses Handy abgemeldet. Öffne die App, um dich erneut anzumelden.</string>
+    <string name="crafty_refuses_sign_in">Crafty lehnt die Anmeldung ab</string>
+    <string name="crafty_refuses_sign_in_body">Solange gibt es keine Serverwarnungen. Öffne die App, um nachzusehen.</string>
     <string name="x_crashed">%1$s ist abgestürzt</string>
     <string name="x_stopped">%1$s wurde gestoppt</string>
     <string name="the_server_is_no_longer_running">Der Server läuft nicht mehr.</string>

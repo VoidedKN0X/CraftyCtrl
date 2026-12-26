@@ -4,6 +4,7 @@ import android.content.Context
 import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.data.AppSettings
 import com.vknxworks.craftyctrl.data.CraftyApi
+import com.vknxworks.craftyctrl.data.CraftyException
 import com.vknxworks.craftyctrl.data.ServerStats
 import com.vknxworks.craftyctrl.data.crypto.DataAtRest
 import com.vknxworks.craftyctrl.data.crypto.SealedText
@@ -52,6 +53,8 @@ object Checker {
     private const val KEY_DOWN_PREFIX = "down_alerted:"
     /** A stop or crash already notified (by push or a check) isn't notified again within this time. */
     private const val DOWN_DEDUPE_MS = 10 * 60_000L
+    /** That Crafty refuses the login was said; again only after a check that worked. */
+    private const val KEY_REFUSED_TOLD = "refused_told"
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
     private val joinLeave = Regex("""(?:\]:|:)\s*([A-Za-z0-9_.]{1,32}) (joined|left) the game""")
@@ -92,11 +95,22 @@ object Checker {
 
     suspend fun check(context: Context, api: CraftyApi, settings: AppSettings): CheckSummary = mutex.withLock {
         coroutineScope {
-            val servers = api.servers()
+            val servers = try {
+                api.servers()
+            } catch (e: CraftyException) {
+                if (e.accessDenied && !prefs(context).getBoolean(KEY_REFUSED_TOLD, false) && Alerts.refused(context)) {
+                    prefs(context).edit().putBoolean(KEY_REFUSED_TOLD, true).apply()
+                }
+                throw e
+            }
             val results = servers.map { s -> async { s to runCatching { api.stats(s.id) }.getOrNull() } }.awaitAll()
             val playerServers = settings.playerAlertServers
             val p = prefs(context)
             val edit = p.edit()
+            if (p.contains(KEY_REFUSED_TOLD)) {
+                edit.remove(KEY_REFUSED_TOLD)
+                Alerts.refusedNoMore(context)
+            }
             // The key the saved snapshots are encrypted with; without one they stay in memory ([held]).
             val dataKey = withContext(Dispatchers.IO) { DataAtRest.key(context) }
             var running = 0

@@ -113,19 +113,29 @@ object Alerts {
     fun readable(context: Context) = NotificationManagerCompat.from(context).cancel(UNREADABLE_ID)
 
     /** "Alerts paused": always the same notification, so repeated checks don't stack it. */
-    @SuppressLint("MissingPermission")
     fun paused(context: Context) {
-        if (!canNotify(context)) return
+        signIn(context, str(R.string.alerts_paused), str(R.string.alerts_paused_body))
+    }
+
+    /** Crafty refuses the login, and the checks go on. In the place of "Alerts paused". False when nothing could be shown. */
+    fun refused(context: Context): Boolean = signIn(context, str(R.string.crafty_refuses_sign_in), str(R.string.crafty_refuses_sign_in_body))
+
+    fun refusedNoMore(context: Context) = NotificationManagerCompat.from(context).cancel(PAUSED_ID)
+
+    @SuppressLint("MissingPermission")
+    private fun signIn(context: Context, title: String, body: String): Boolean {
+        if (!canNotify(context)) return false
         ensureChannels(context)
         val n = NotificationCompat.Builder(context, CHANNEL_SHUTDOWN)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(str(R.string.alerts_paused))
-            .setContentText(str(R.string.alerts_paused_body))
+            .setContentTitle(title)
+            .setContentText(body)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openAppIntent(context))
             .build()
         NotificationManagerCompat.from(context).notify(PAUSED_ID, n)
+        return true
     }
 
     /**

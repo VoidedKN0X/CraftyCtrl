@@ -121,7 +121,7 @@ class MonitorService : Service() {
                     stopSelf()
                     return
                 }
-                notifyStatus(status(str(R.string.can_t_reach_crafty_x, e.message)))
+                notifyStatus(status(if (e.accessDenied) str(R.string.crafty_refuses_sign_in) else str(R.string.can_t_reach_crafty_x, e.message)))
             } catch (e: Exception) {
                 notifyStatus(status(str(R.string.can_t_reach_crafty)))
             }

@@ -72,7 +72,14 @@ class CheckJob : JobService() {
         if (!settings.alertsEnabled || !Alerts.canNotify(this)) return
         val api = CraftyApi(session.baseUrl, token)
         try {
-            if (event != null) handleEvent(api, event)
+            if (event != null) {
+                try {
+                    handleEvent(api, event)
+                } catch (e: CraftyException) {
+                    // The check below gets the same answer, and says it.
+                    if (!e.accessDenied) throw e
+                }
+            }
             val summary = Checker.check(this, api, settings)
             if (summary.confirmSoon) confirmLater(this)
         } catch (e: CraftyException) {

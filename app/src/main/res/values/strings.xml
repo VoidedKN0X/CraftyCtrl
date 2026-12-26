@@ -887,6 +887,8 @@
     <string name="unit_days">days</string>
     <string name="alerts_paused">Server alerts paused</string>
     <string name="alerts_paused_body">Crafty signed this phone out. Open the app to sign in again.</string>
+    <string name="crafty_refuses_sign_in">Crafty refuses the sign-in</string>
+    <string name="crafty_refuses_sign_in_body">No server alerts meanwhile. Open the app to look.</string>
     <string name="x_crashed">%1$s crashed</string>
     <string name="x_stopped">%1$s stopped</string>
     <string name="the_server_is_no_longer_running">The server is no longer running.</string>
