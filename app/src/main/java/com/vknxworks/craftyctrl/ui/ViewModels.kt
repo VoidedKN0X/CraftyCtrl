@@ -213,6 +213,7 @@ class SessionViewModel(app: Application, private val saved: androidx.lifecycle.S
                 // What the alert checks remembered (with player names) belongs to the panel that was on screen
                 // before; a new panel starts fresh, as when switching.
                 if (otherPanelBefore) com.vknxworks.craftyctrl.monitor.Checker.reset(getApplication<Application>())
+                else com.vknxworks.craftyctrl.monitor.Checker.newLogin(getApplication<Application>())
                 com.vknxworks.craftyctrl.data.lock.Lock.liveToken = token
                 otherPanels = store.others()
                 addingPanel = false

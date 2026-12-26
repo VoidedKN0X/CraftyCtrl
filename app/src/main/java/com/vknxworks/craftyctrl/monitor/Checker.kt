@@ -78,6 +78,13 @@ object Checker {
     fun reset(context: Context) {
         held.clear()
         prefs(context).edit().clear().apply()
+        Alerts.refusedNoMore(context)
+    }
+
+    /** Another login is saved: that Crafty refused the one before says nothing about it. */
+    fun newLogin(context: Context) {
+        prefs(context).edit().remove(KEY_REFUSED_TOLD).apply()
+        Alerts.refusedNoMore(context)
     }
 
     /**
