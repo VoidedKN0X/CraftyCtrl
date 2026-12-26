@@ -374,7 +374,7 @@ private fun SettingsBackupGroup(onApplied: () -> Unit) {
         ioScope.launch {
             val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching {
-                    context.contentResolver.openOutputStream(uri, "w")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
                 }.isSuccess
             }
             toast(if (ok) R.string.backup_settings_exported else R.string.backup_settings_export_failed)

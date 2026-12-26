@@ -600,28 +600,28 @@ class CraftyApi(
      * Downloads a file from the server's folder; for a folder Crafty makes a zip of it first and sends that.
      * [path] is the item's path as the file browser lists it.
      */
-    suspend fun downloadFile(serverId: String, path: String, sink: java.io.OutputStream, onProgress: (Long) -> Unit) {
+    suspend fun downloadFile(serverId: String, path: String, name: String, zip: Boolean, open: (Long) -> java.io.OutputStream, onProgress: (Long) -> Unit) {
         // Crafty's panel sends the whole path as one encoded segment (encodeURIComponent), so do the same.
         val url = "$baseUrl/api/v2/servers/$serverId/files".toHttpUrlOrNull()?.newBuilder()
             ?.addPathSegment(path)?.addPathSegment("download")?.build()
             ?: throw CraftyException(0, "BAD_URL", str(R.string.that_panel_address_isn_t_a))
-        download(url, sink, onProgress)
+        download(url, name, zip, open, onProgress)
     }
 
     /** Downloads one archive of a backup profile (Crafty 4.4+, where every profile has an id). */
-    suspend fun downloadBackup(serverId: String, backupId: String, fileName: String, sink: java.io.OutputStream, onProgress: (Long) -> Unit) {
+    suspend fun downloadBackup(serverId: String, backupId: String, fileName: String, open: (Long) -> java.io.OutputStream, onProgress: (Long) -> Unit) {
         val url = "$baseUrl/api/v2/servers/$serverId/backups/backup/$backupId/download".toHttpUrlOrNull()?.newBuilder()
             ?.addPathSegment(fileName)?.build()
             ?: throw CraftyException(0, "BAD_URL", str(R.string.that_panel_address_isn_t_a))
-        download(url, sink, onProgress)
+        download(url, fileName, fileName.endsWith(".zip", ignoreCase = true), open, onProgress)
     }
 
     /**
-     * Streams [url] into [sink], reporting the bytes written so far. Crafty sends downloads in pieces without
+     * Streams [url] into what [open] gives, which is only asked for once Crafty really sends [name], reporting the bytes written so far. Crafty sends downloads in pieces without
      * saying the total size, and a big backup can take a while, so this request has no overall time limit
      * (it still gives up when nothing arrives for a minute).
      */
-    private suspend fun download(url: okhttp3.HttpUrl, sink: java.io.OutputStream, onProgress: (Long) -> Unit) = withContext(Dispatchers.IO) {
+    private suspend fun download(url: okhttp3.HttpUrl, name: String, zip: Boolean, open: (Long) -> java.io.OutputStream, onProgress: (Long) -> Unit) = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/octet-stream, application/json")
@@ -649,18 +649,10 @@ class CraftyApi(
                     throw CraftyException(resp.code, code, describeError(resp.code, code, obj?.str("error_data")))
                 }
                 try {
-                    val buffer = ByteArray(64 * 1024)
-                    var total = 0L
-                    val input = body.byteStream()
-                    while (true) {
-                        val n = input.read(buffer)
-                        if (n < 0) break
-                        sink.write(buffer, 0, n)
-                        total += n
-                        onProgress(total)
-                    }
-                    sink.flush()
+                    Download.copy(body.byteStream(), name, zip, type, body.contentLength(), open, onProgress)
                 } catch (e: IOException) {
+                    if (e is WriteFailedException) throw e
+                    if (e is NotTheFileException) throw CraftyException(resp.code, "BAD_RESPONSE", str(R.string.got_a_response_that_isn_t))
                     throw networkError(e)
                 }
             }

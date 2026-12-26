@@ -1008,6 +1008,7 @@
     <string name="downloading_x_y">%1$s downloaden · %2$s</string>
     <string name="downloaded_x">%1$s is bewaard op deze telefoon</string>
     <string name="download_already_running">Er loopt nog een andere download</string>
+    <string name="download_no_space_to_replace">Te weinig ruimte om dat bestand te vervangen. Kies een nieuwe naam.</string>
     <string name="download_cant_write">Schrijven naar het bestand dat je koos lukte niet</string>
     <string name="download_not_supported">Deze Crafty-versie biedt geen downloads aan via de API</string>
     <string name="download_backup_needs_newer_crafty">Een back-up downloaden kan vanaf Crafty 4.4</string>

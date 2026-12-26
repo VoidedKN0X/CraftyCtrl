@@ -3,6 +3,16 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.5] - 2026-12-26
+
+CHECKED_LINE
+
+### Fixed
+- **A download that fails no longer costs you an earlier backup.** If you picked an existing file to replace, CraftyCtrl emptied or deleted it when the panel didn't answer, when another download was still running, or when the connection broke. It now asks the panel first. When the file you picked already holds something, everything is fetched into the app before that file is touched. That needs the space twice for a moment; if there isn't enough, CraftyCtrl says so and your file stays as it was.
+- A sign-in page or something else that isn't the backup is no longer saved as one.
+- When the phone's storage is full during a download, CraftyCtrl says so instead of blaming the connection.
+- A download or a settings file saved over a longer one no longer keeps the end of the old file.
+
 ## [2.23.4] - 2026-12-25
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, a made-up panel on a computer and a made-up API key; no crash was logged, and no real panel was asked anything. When the panel sent a console command on to another address, 2.23.3 cleared the box as if it had been carried out; this version says "Not carried out" and keeps the text, and the same command sent again arrived. Also tried: updating from 2.23.3 with the app lock on and a panel signed in; turning the lock off and on again; signing out with the lock on, closing CraftyCtrl and signing in again; a damaged sign-in, where the second copy was used; both copies damaged, which was said, and "Try again" once they were whole; and "Forgot PIN?" to the end. **Only in automatic tests:** other changes that are sent on, a full storage, a lock that can't be turned off or reset because nothing can be saved, and a damaged lock file. **Not tried:** "Start over", the notification that server alerts wait, a file uploaded to a panel that sends it on, and a real fingerprint.

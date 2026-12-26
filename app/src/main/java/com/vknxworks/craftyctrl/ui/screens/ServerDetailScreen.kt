@@ -1141,7 +1141,7 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
     var restoring by remember { mutableStateOf<BackupConfig?>(null) }
     val activity = LocalContext.current.findFragmentActivity()
     // Download a backup to the phone: Android's "save as" screen makes the document, the app writes into it.
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current.applicationContext
     var backupDownload by remember { mutableStateOf<Pair<BackupConfig, String>?>(null) }
     val backupSaver = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip"),
@@ -1149,7 +1149,7 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
         val pick = backupDownload
         backupDownload = null
         if (uri != null && pick != null) {
-            vm.downloadBackup(resolver, uri, pick.first, pick.second)
+            vm.downloadBackup(context, uri, pick.first, pick.second)
             restoring = null
         }
     }

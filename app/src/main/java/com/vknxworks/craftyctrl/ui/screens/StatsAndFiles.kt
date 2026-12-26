@@ -268,7 +268,8 @@ fun FilesTab(vm: ServerDetailViewModel, onOpenFile: (String) -> Unit) {
     var renaming by remember { mutableStateOf<FileEntry?>(null) }
     // true = new folder, false = new file, null = dialog closed
     var newEntry by remember { mutableStateOf<Boolean?>(null) }
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current.applicationContext
+    val resolver = context.contentResolver
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.upload(resolver, uri)
     }
@@ -277,7 +278,7 @@ fun FilesTab(vm: ServerDetailViewModel, onOpenFile: (String) -> Unit) {
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val entry = downloading
         downloading = null
-        if (uri != null && entry != null) vm.downloadEntry(resolver, uri, entry)
+        if (uri != null && entry != null) vm.downloadEntry(context, uri, entry)
     }
 
     Column(Modifier.fillMaxSize()) {

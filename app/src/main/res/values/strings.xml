@@ -1020,6 +1020,7 @@
     <string name="downloading_x_y">Downloading %1$s · %2$s</string>
     <string name="downloaded_x">Saved %1$s on this phone</string>
     <string name="download_already_running">Another download is still running</string>
+    <string name="download_no_space_to_replace">Not enough space to replace that file. Pick a new name instead.</string>
     <string name="download_cant_write">Couldn\'t write to the file you picked</string>
     <string name="download_not_supported">This Crafty version doesn\'t offer downloads through its API</string>
     <string name="download_backup_needs_newer_crafty">Downloading a backup needs Crafty 4.4 or newer</string>

@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vknxworks.craftyctrl.data.ChosenFile
+import com.vknxworks.craftyctrl.data.Waiting
 import com.vknxworks.craftyctrl.data.AuthMode
 import com.vknxworks.craftyctrl.data.BackupConfig
 import com.vknxworks.craftyctrl.data.CraftyApi
@@ -872,92 +874,97 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
 
     private var downloadJob: kotlinx.coroutines.Job? = null
 
-    /** Saves a file (or a folder, which Crafty zips first) from the server's folder into [target], a document the user just created. */
-    fun downloadEntry(resolver: android.content.ContentResolver, target: android.net.Uri, entry: FileEntry) {
-        if (!insideServer(entry.path)) return
-        startDownload(resolver, target, entry.name) { sink, progress -> api.downloadFile(serverId, entry.path, sink, progress) }
+    /** Saves a file (or a folder, which Crafty zips first) from the server's folder into [target], the file you picked. */
+    fun downloadEntry(context: android.content.Context, target: android.net.Uri, entry: FileEntry) {
+        if (!insideServer(entry.path)) return dropPicked(context, target, null)
+        startDownload(context, target, entry.name) { open, progress -> api.downloadFile(serverId, entry.path, entry.name, zip = entry.isDir, open, progress) }
     }
 
-    /** Saves a backup archive into [target], a document the user just created. */
-    fun downloadBackup(resolver: android.content.ContentResolver, target: android.net.Uri, config: BackupConfig, fileName: String) {
-        val backupId = config.id
-        if (backupId == null) {
-            viewModelScope.launch {
-                runCatching { android.provider.DocumentsContract.deleteDocument(resolver, target) }
-                _messages.send(str(R.string.download_backup_needs_newer_crafty))
-            }
-            return
-        }
-        startDownload(resolver, target, fileName) { sink, progress -> api.downloadBackup(serverId, backupId, fileName, sink, progress) }
+    /** Saves a backup archive into [target], the file you picked. */
+    fun downloadBackup(context: android.content.Context, target: android.net.Uri, config: BackupConfig, fileName: String) {
+        val backupId = config.id ?: return dropPicked(context, target, str(R.string.download_backup_needs_newer_crafty))
+        startDownload(context, target, fileName) { open, progress -> api.downloadBackup(serverId, backupId, fileName, open, progress) }
     }
 
     fun cancelDownload() {
         downloadJob?.cancel()
     }
 
+    /** Nothing comes into [target]: a new, empty file goes again, an existing one that was picked stays. */
+    private fun dropPicked(context: android.content.Context, target: android.net.Uri, message: String?) {
+        viewModelScope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, target) }
+            if (message != null) _messages.send(message)
+        }
+    }
+
+    /**
+     * Crafty is asked first, and [target] is only opened when the file really comes. When [target] already holds something,
+     * everything is fetched into the app's own storage before it is touched, so a download that breaks off costs nothing.
+     */
     private fun startDownload(
-        resolver: android.content.ContentResolver,
+        context: android.content.Context,
         target: android.net.Uri,
         name: String,
-        fetch: suspend (java.io.OutputStream, (Long) -> Unit) -> Unit,
+        fetch: suspend ((Long) -> java.io.OutputStream, (Long) -> Unit) -> Unit,
     ) {
-        if (downloadedBytes != null) {
-            // One download at a time; the document that was just created for this one stays empty, so remove it.
-            viewModelScope.launch {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    runCatching { android.provider.DocumentsContract.deleteDocument(resolver, target) }
-                }
-                _messages.send(str(R.string.download_already_running))
-            }
-            return
-        }
+        // One download at a time.
+        if (downloadedBytes != null) return dropPicked(context, target, str(R.string.download_already_running))
+        val resolver = context.contentResolver
+        val io = kotlinx.coroutines.Dispatchers.IO
         downloadName = name
         downloadedBytes = 0L
         downloadJob = viewModelScope.launch {
+            var begun = false
             var done = false
+            var replaces = false
+            fun openTarget(): java.io.OutputStream {
+                val out = resolver.openOutputStream(target, "wt") ?: throw java.io.IOException("no stream")
+                begun = true
+                return out
+            }
+            var lastShown = 0L
+            val progress = { bytes: Long ->
+                // Not every 64 KB piece needs to redraw the screen.
+                if (bytes - lastShown >= 512 * 1024) {
+                    lastShown = bytes
+                    downloadedBytes = bytes
+                }
+            }
             try {
-                val out = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { resolver.openOutputStream(target, "w") }
-                if (out == null) {
-                    _messages.send(str(R.string.download_cant_write))
-                    return@launch
-                }
-                var lastShown = 0L
-                try {
-                    fetch(out) { bytes ->
-                        // Not every 64 KB piece needs to redraw the screen.
-                        if (bytes - lastShown >= 512 * 1024) {
-                            lastShown = bytes
-                            downloadedBytes = bytes
-                        }
+                replaces = kotlinx.coroutines.withContext(io) { !ChosenFile.isEmpty(resolver, target) }
+                if (!replaces) fetch({ openTarget() }, progress)
+                else {
+                    val dir = context.cacheDir
+                    kotlinx.coroutines.withContext(io) { Waiting(dir) }.use { waiting ->
+                        fetch({ length ->
+                            if (length > dir.usableSpace) throw java.io.IOException("no space")
+                            waiting.sink
+                        }, progress)
+                        kotlinx.coroutines.withContext(io) { openTarget().use { waiting.copyTo(it) } }
                     }
-                } catch (e: Throwable) {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
-                        runCatching { out.close() }
-                    }
-                    throw e
                 }
-                // Closing writes the file out, which can block on a cloud or USB provider: off the main thread.
-                // A failed close is a failed download.
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { out.close() }
                 done = true
                 _messages.send(str(R.string.downloaded_x, name))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val message = if (e is CraftyException && e.httpCode in listOf(404, 405)) {
-                    str(R.string.download_not_supported)
-                } else {
-                    e.userMessage()
+                val message = when {
+                    e is CraftyException && e.httpCode in listOf(404, 405) -> str(R.string.download_not_supported)
+                    e is CraftyException -> e.userMessage()
+                    replaces && !begun -> str(R.string.download_no_space_to_replace)
+                    e is java.io.IOException -> str(R.string.download_cant_write)
+                    else -> e.userMessage()
                 }
                 _messages.send(message)
             } finally {
                 downloadedBytes = null
                 downloadJob = null
-                // A download that failed or was cancelled leaves no half-written file behind. It is the
-                // document that was created for this download a moment ago, never an existing file.
                 if (!done) {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
-                        runCatching { android.provider.DocumentsContract.deleteDocument(resolver, target) }
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + io) {
+                        // A half-written file doesn't stay behind; one that was never opened only goes when it's empty.
+                        if (begun) runCatching { android.provider.DocumentsContract.deleteDocument(resolver, target) }
+                        else ChosenFile.deleteIfEmpty(resolver, target)
                     }
                 }
             }
