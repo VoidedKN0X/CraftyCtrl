@@ -12,6 +12,7 @@ Checked before this release was published, on a Samsung Galaxy S9 with test buil
 - **CraftyCtrl comes back on the page you were on when Android ended it while you picked a file.** Before, it started on its first page, and the settings file you were saving stayed empty without a word. A download or upload can't go on after that: CraftyCtrl now says so, and leaves no empty file behind.
 - **A start, a stop or a command no longer fails because the panel closed an idle connection.** Many servers close a connection after a few seconds without a request. The next change could then be sent on it and never arrive, and CraftyCtrl showed an error although the panel was there. Since 2.23.3 it wasn't tried again either, because a change must never be sent twice. Every change now gets a new connection, and still goes out once.
 - A sign-in page or something else that isn't the backup is no longer saved as one.
+- **An upload only counts when Crafty says that it has the file.** A web page that came back instead of Crafty's answer, such as a sign-in page, counted as uploaded. When no answer comes to the last part, CraftyCtrl now says that it isn't known whether the file is there, instead of "Network error".
 - When the phone's storage is full during a download, CraftyCtrl says so instead of blaming the connection.
 - A download or a settings file saved over a longer one no longer keeps the end of the old file.
 

@@ -260,7 +260,7 @@ class CraftyApi(
         val url = "$baseUrl/api/v2/servers/$serverId/files/upload/".toHttpUrlOrNull()
             ?: throw CraftyException(0, "BAD_URL", str(R.string.that_panel_address_isn_t_a))
 
-        fun request(extra: Map<String, String>, body: ByteArray): Pair<Int, String> {
+        fun request(extra: Map<String, String>, body: ByteArray, last: Boolean): Pair<Int, String> {
             val b = Request.Builder().url(url).header("Accept", "application/json")
             token?.let { b.header("Authorization", "Bearer $it") }
             mapOf(
@@ -272,18 +272,20 @@ class CraftyApi(
                 "totalChunks" to total.toString(),
                 "location" to folder,
             ).plus(extra).forEach { (k, v) -> b.header(k, v) }
-            b.post(body.toRequestBody(OCTET))
+            // The last piece puts the file together. Sent twice, Crafty would answer the second one as if pieces were missing.
+            val once = if (last) Once(body.toRequestBody(OCTET)) else null
+            b.post(once ?: body.toRequestBody(OCTET))
             var elsewhere: CraftyException? = null
             val answer = try {
-                client(baseUrl).newCall(b.build()).execute().use { elsewhere = redirected(it, "POST"); it.code to it.body?.string().orEmpty() }
+                client(baseUrl).let { if (last) it.forChanges() else it }.newCall(b.build()).execute().use { elsewhere = redirected(it, "POST"); it.code to it.body?.string().orEmpty() }
             } catch (e: IOException) {
-                throw networkError(e)
+                throw noAnswer(e, once, "upload")
             }
             elsewhere?.let { throw it }
             return answer
         }
 
-        fun check(code: Int, text: String) {
+        fun check(code: Int, text: String, last: Boolean) {
             val obj = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
             if (code !in 200..299 || obj?.str("status") == "error") {
                 val err = obj?.str("error") ?: "HTTP_$code"
@@ -292,6 +294,7 @@ class CraftyApi(
                     ?: text.lineSequence().map { it.trim() }.lastOrNull { it.isNotEmpty() }?.take(160)
                 throw CraftyException(code, err, describeError(code, err, detail))
             }
+            if (!isUploadAnswer(obj, last)) throw CraftyException(code, "BAD_RESPONSE", str(R.string.got_a_response_that_isn_t))
         }
 
         // Opening request: newer Crafty hands back an id for the chunks that follow.
@@ -315,8 +318,9 @@ class CraftyApi(
                 put("chunkHash", hash)
                 put("fileId", fileId)
             }
-            val (code, text) = request(extra, chunk)
-            check(code, text)
+            val last = i == total - 1
+            val (code, text) = request(extra, chunk, last)
+            check(code, text, last)
             onProgress((i + 1f) / total)
         }
     }
