@@ -67,7 +67,9 @@ fun AddonsScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
     var removing by remember { mutableStateOf<Addon?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val target = uploadTo
-        if (uri != null && target != null) vm.upload(target, resolver, uri)
+        if (uri != null) {
+            if (target != null) vm.upload(target, resolver, uri) else vm.pickLost()
+        }
         uploadTo = null
     }
     fun pick(folder: String) {

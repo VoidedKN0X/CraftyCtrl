@@ -37,6 +37,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import androidx.annotation.StringRes
@@ -52,16 +53,22 @@ private fun Exception.userMessage(): String {
 
 // ---------------------------------------------------------------- session
 
-class SessionViewModel(app: Application) : AndroidViewModel(app) {
+class SessionViewModel(app: Application, private val saved: androidx.lifecycle.SavedStateHandle) : AndroidViewModel(app) {
     private val store = CredentialStore(app)
     private val settings = com.vknxworks.craftyctrl.data.AppSettings(app)
 
     var session by mutableStateOf(store.load())
         private set
 
-    /** Bumped on every sign-in, so a new sign-in gets fresh screens. */
-    var signIns by mutableStateOf(0)
-        private set
+    private val signInCount = mutableStateOf(saved.get<Int>(SIGN_INS) ?: 0)
+
+    /** Bumped on every sign-in, so a new sign-in gets fresh screens. Goes on counting after Android ended the app: they come back then. */
+    var signIns: Int
+        get() = signInCount.value
+        private set(value) {
+            signInCount.value = value
+            saved[SIGN_INS] = value
+        }
 
     init {
         // Null while the app lock keeps the token sealed; the lock fills it in when you unlock. Read off the
@@ -277,6 +284,10 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         otherPanels = store.others()
         signIns++
         session = store.load()
+    }
+
+    private companion object {
+        const val SIGN_INS = "sign-ins"
     }
 
     private fun tellNotRemoved() {
@@ -822,7 +833,7 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
 
     /** Uploads a picked file into the open folder. */
     fun upload(resolver: android.content.ContentResolver, uri: android.net.Uri) {
-        val folder = filePath ?: return
+        val folder = filePath ?: return pickLost()
         if (uploadProgress != null || !inServerFolder(folder)) return
         viewModelScope.launch {
             uploadProgress = 0f
@@ -890,6 +901,18 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
 
     fun cancelDownload() {
         downloadJob?.cancel()
+    }
+
+    /**
+     * Android ended the app while a file was picked in its file page: what it was for isn't known any more. A new, empty
+     * [target] goes again. Said once the lock is open.
+     */
+    fun pickLost(context: android.content.Context? = null, target: android.net.Uri? = null) {
+        viewModelScope.launch {
+            if (context != null && target != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, target) }
+            com.vknxworks.craftyctrl.data.lock.Lock.tokenFlow.first { it != null }
+            _messages.send(str(R.string.pick_lost))
+        }
     }
 
     /** Nothing comes into [target]: a new, empty file goes again, an existing one that was picked stays. */

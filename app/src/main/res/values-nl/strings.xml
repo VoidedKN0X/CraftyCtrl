@@ -1007,6 +1007,7 @@
     <string name="download_backup_to_phone">De gekozen back-up naar deze telefoon downloaden</string>
     <string name="downloading_x_y">%1$s downloaden · %2$s</string>
     <string name="downloaded_x">%1$s is bewaard op deze telefoon</string>
+    <string name="pick_lost">Dat lukte niet: Android had CraftyCtrl gesloten. Probeer het opnieuw.</string>
     <string name="download_already_running">Er loopt nog een andere download</string>
     <string name="download_no_space_to_replace">Te weinig ruimte om dat bestand te vervangen. Kies een nieuwe naam.</string>
     <string name="download_cant_write">Schrijven naar het bestand dat je koos lukte niet</string>

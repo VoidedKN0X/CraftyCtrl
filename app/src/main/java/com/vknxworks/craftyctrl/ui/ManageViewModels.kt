@@ -28,6 +28,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -455,6 +456,14 @@ class AddonsViewModel(api: CraftyApi, serverId: String) : ManageBase(api, server
             } finally {
                 busy = null
             }
+        }
+    }
+
+    /** Android ended the app while a jar was picked: the folder it was for isn't known any more. Said once the lock is open. */
+    fun pickLost() {
+        viewModelScope.launch {
+            com.vknxworks.craftyctrl.data.lock.Lock.tokenFlow.first { it != null }
+            _messages.send(str(R.string.pick_lost))
         }
     }
 

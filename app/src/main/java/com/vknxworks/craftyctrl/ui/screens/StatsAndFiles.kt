@@ -278,7 +278,9 @@ fun FilesTab(vm: ServerDetailViewModel, onOpenFile: (String) -> Unit) {
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val entry = downloading
         downloading = null
-        if (uri != null && entry != null) vm.downloadEntry(context, uri, entry)
+        if (uri != null) {
+            if (entry != null) vm.downloadEntry(context, uri, entry) else vm.pickLost(context, uri)
+        }
     }
 
     Column(Modifier.fillMaxSize()) {

@@ -1021,6 +1021,7 @@
     <string name="download_backup_to_phone">Télécharger la sauvegarde choisie sur ce téléphone</string>
     <string name="downloading_x_y">Téléchargement de %1$s · %2$s</string>
     <string name="downloaded_x">%1$s enregistré sur ce téléphone</string>
+    <string name="pick_lost">Échec : Android avait fermé CraftyCtrl. Veuillez réessayer.</string>
     <string name="download_already_running">Un autre téléchargement est encore en cours</string>
     <string name="download_no_space_to_replace">Pas assez de place pour remplacer ce fichier. Choisissez un nouveau nom.</string>
     <string name="download_cant_write">Impossible d\'écrire dans le fichier choisi</string>

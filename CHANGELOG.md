@@ -9,6 +9,7 @@ CHECKED_LINE
 
 ### Fixed
 - **A download that fails no longer costs you an earlier backup.** If you picked an existing file to replace, CraftyCtrl emptied or deleted it when the panel didn't answer, when another download was still running, or when the connection broke. It now asks the panel first. When the file you picked already holds something, everything is fetched into the app before that file is touched. That needs the space twice for a moment; if there isn't enough, CraftyCtrl says so and your file stays as it was.
+- **CraftyCtrl comes back on the page you were on when Android ended it while you picked a file.** Before, it started on its first page, and the settings file you were saving stayed empty without a word. A download or upload can't go on after that: CraftyCtrl now says so, and leaves no empty file behind.
 - A sign-in page or something else that isn't the backup is no longer saved as one.
 - When the phone's storage is full during a download, CraftyCtrl says so instead of blaming the connection.
 - A download or a settings file saved over a longer one no longer keeps the end of the old file.

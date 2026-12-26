@@ -1151,6 +1151,8 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
         if (uri != null && pick != null) {
             vm.downloadBackup(context, uri, pick.first, pick.second)
             restoring = null
+        } else if (uri != null) {
+            vm.pickLost(context, uri)
         }
     }
 

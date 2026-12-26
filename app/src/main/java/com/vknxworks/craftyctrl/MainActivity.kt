@@ -232,7 +232,9 @@ private fun AppRoot(
 private fun AppContent(session: Session, sessionVm: SessionViewModel) {
     val activity = LocalContext.current.findFragmentActivity()
     // A new token means a fresh API client and a fresh navigation stack.
-    key(session, sessionVm.signIns) {
+    // As text: the key of an enum entry is another one each time the app starts, and then the open page is lost when Android
+    // ended CraftyCtrl meanwhile, with what a file page brings back to it.
+    key(session.baseUrl, session.mode.name, session.username.orEmpty(), sessionVm.signIns) {
         val api = remember {
             CraftyApi(
                 session.baseUrl,
