@@ -63,6 +63,7 @@
     <string name="lock_repeat_pin">Gib dieselbe PIN noch einmal ein</string>
     <string name="lock_too_easy">Zu leicht zu erraten. Wähle eine weniger naheliegende PIN.</string>
     <string name="lock_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_next">Weiter</string>
@@ -103,7 +104,7 @@
     <string name="lock_erase_continue">Weiter</string>
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. CraftyCtrl schließt sich und startet wie frisch installiert.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von CraftyCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_choose_intro">Mindestens %1$d Ziffern, anders als die PIN deines Handys. Wenn du sie vergisst, muss alles gelöscht werden, was CraftyCtrl auf diesem Handy speichert.</string>
     <string name="lock_migrate_intro">PINs brauchen jetzt mindestens %1$d Ziffern und müssen sich von der PIN deines Handys unterscheiden. Solange die App gesperrt ist, ist deine Crafty-Anmeldung damit verschlüsselt.</string>
     <string name="lock_update_failed">Das Sicherheitsupdate konnte nicht abgeschlossen werden. Versuch es noch einmal.</string>

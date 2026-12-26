@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Layers
@@ -32,8 +31,6 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -63,8 +60,6 @@ import com.vknxworks.craftyctrl.ui.rememberNotifyPermission
 import com.vknxworks.craftyctrl.ui.lock.PinRequest
 import com.vknxworks.craftyctrl.ui.lock.PinRequests
 import com.vknxworks.craftyctrl.ui.lock.biometricAvailable
-import com.vknxworks.craftyctrl.ui.lock.findFragmentActivity
-import com.vknxworks.craftyctrl.ui.lock.showVaultPrompt
 import kotlinx.coroutines.launch
 import com.vknxworks.craftyctrl.ui.settings.Group
 import com.vknxworks.craftyctrl.ui.settings.GroupChoice
@@ -284,31 +279,7 @@ fun SettingsScreen(api: com.vknxworks.craftyctrl.data.CraftyApi, onBack: () -> U
                         icon = Icons.Outlined.Fingerprint,
                         enabled = bioAvailable || vault.biometricEnabled,
                     ) { on ->
-                        if (!on) {
-                            vault.disableBiometric()
-                        } else {
-                            val activity = context.findFragmentActivity() ?: return@GroupSwitch
-                            // A fresh key each time, bound to the fingerprints enrolled now.
-                            val cipher = vault.biometricEnrolCipher() ?: run {
-                                Toast.makeText(context, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show()
-                                return@GroupSwitch
-                            }
-                            // Android can refuse to show the prompt (for example while the app is being left).
-                            runCatching {
-                                showVaultPrompt(
-                                    activity,
-                                    context.getString(R.string.lock_fingerprint_enable_title),
-                                    cipher,
-                                    subtitle = context.getString(R.string.lock_fingerprint_enable_subtitle),
-                                ) { unlocked ->
-                                    if (!vault.finishBiometricEnrol(unlocked)) {
-                                        Toast.makeText(context, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            }.onFailure {
-                                Toast.makeText(context, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show()
-                            }
-                        }
+                        if (!on) vault.disableBiometric() else if (bioAvailable) PinRequests.request = PinRequest.FINGERPRINT
                     }
                     GroupChoice(
                         stringResource(R.string.lock_again),

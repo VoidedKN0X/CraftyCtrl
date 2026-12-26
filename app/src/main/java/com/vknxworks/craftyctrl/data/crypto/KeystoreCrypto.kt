@@ -1,5 +1,6 @@
 package com.vknxworks.craftyctrl.data.crypto
 
+import com.vknxworks.craftyctrl.data.lock.keystoreIsBusy
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -66,11 +67,16 @@ object KeystoreCrypto {
     /** Made with the key of an earlier version. */
     fun isOld(encoded: String): Boolean = encoded.isNotEmpty() && !encoded.startsWith(PREFIX)
 
-    fun decrypt(encoded: String): String? = runCatching { open(encoded) }.recoverCatching {
+    fun decrypt(encoded: String): String? = tryOpen(encoded).getOrNull()
+
+    /** Null when it can't be opened any more. Throws when the secure storage only doesn't answer now: later may be different. */
+    fun decryptUnlessBusy(encoded: String): String? = tryOpen(encoded).getOrElse { if (keystoreIsBusy(it)) throw it else null }
+
+    private fun tryOpen(encoded: String): Result<String> = runCatching { open(encoded) }.recoverCatching {
         // The secure storage is sometimes busy for a moment.
         Thread.sleep(200)
         open(encoded)
-    }.getOrNull()
+    }
 
     private fun open(encoded: String): String {
         val alias = if (isOld(encoded)) OLD_ALIAS else OLD_ALIAS + "_" + encoded.removePrefix(PREFIX).substringBefore(':')

@@ -132,14 +132,8 @@ object Lock {
     /** Turns the lock off (after the PIN was confirmed, so the vault is open). Call off the main thread. */
     fun disable(context: Context) {
         val store = CredentialStore(context)
-        try {
-            store.unsealToken()
-            vault(context).disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once.
-            runCatching { store.sealToken() }
-            throw e
-        }
+        // When it stays on: sealed again at once.
+        vault(context).turnOff(sealAgain = { store.sealToken() }) { store.unsealToken() }
         // After the lock: when that stays on, the alerts still need their copy.
         store.syncBackgroundCopy(false)
         AppSettings(context).clearPin()

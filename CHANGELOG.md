@@ -3,6 +3,23 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.6] - 2026-12-26
+
+CHECKED_LINE
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- **A very large upload no longer fails at the end.** Crafty puts the file together after the last piece and only answers then. CraftyCtrl waited 30 seconds for that; now it waits up to ten minutes.
+- **A server without schedules shows an empty list** with versions of Crafty that can't list them and say "not authorized" about a schedule that isn't there. Before, it said that this version can't list schedules.
+- When the phone's secure storage doesn't answer for a moment while you turn the lock off, the lock stays on. Before, a sign-in could be left behind that could never be opened again. This was found by reading the code, never seen.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## [2.23.5] - 2026-12-26
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, a made-up panel on a computer and a made-up API key; no crash was logged, and no real panel was asked anything. **Downloads:** a file fetched from the panel was the same as on the panel. The same file on the phone was then picked again while the panel answered with an error, answered with a web page, broke off halfway, or the download was cancelled halfway: the file on the phone stayed as it was each time, and a good download replaced it. With 2.23.4 the same file was gone after the panel's error. **Backups:** a backup from the Backups page was saved as a new file and over an existing one, the same as on the panel; when a web page came back instead, CraftyCtrl said so, the existing file stayed and no new one was left. **Uploads:** one of 1 MB and one of 25 MB in six pieces arrived whole, the second with a panel that took eight seconds to put the pieces together. A web page in the middle, and a last piece that the panel didn't count as complete, were said and not called uploaded; without an answer to the last piece CraftyCtrl said that it isn't known, and sent it once. **While you pick a file:** Android ended CraftyCtrl behind its file page during a download and while the settings were saved, with and without the app lock, and during an upload without it. It came back on the same page, said that the download or upload has to be started again, left no empty file behind and kept an existing one; the settings file was written. **Idle connections:** four commands were sent to a panel that closes a connection after one second, each three seconds after the last request. 2.23.5 sent all four once; with 2.23.4 two of the four never arrived. A restart, a stop and a small upload, each after the same pause, also arrived once. Also tried: updating from 2.23.4 with the app lock on and a panel signed in, and turning the lock on and off with a restart after each; and the pages of a server, with a backup profile and a schedule, and the account page. A command that the panel took without an answer was sent once, and CraftyCtrl said that it isn't known. **On an Android emulator:** the downloads of a backup, the uploads and the commands again, and the first page in Dutch, German and French, the server page with large text and in the light theme. **Only in automatic tests:** not enough space or a full storage. **Not tried:** a real panel and the fingerprint.

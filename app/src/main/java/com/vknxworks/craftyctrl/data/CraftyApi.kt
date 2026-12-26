@@ -277,7 +277,7 @@ class CraftyApi(
             b.post(once ?: body.toRequestBody(OCTET))
             var elsewhere: CraftyException? = null
             val answer = try {
-                client(baseUrl).let { if (last) it.forChanges() else it }.newCall(b.build()).execute().use { elsewhere = redirected(it, "POST"); it.code to it.body?.string().orEmpty() }
+                (if (last) lastPieceClient(baseUrl).forChanges() else client(baseUrl)).newCall(b.build()).execute().use { elsewhere = redirected(it, "POST"); it.code to it.body?.string().orEmpty() }
             } catch (e: IOException) {
                 throw noAnswer(e, once, "upload")
             }
@@ -398,7 +398,8 @@ class CraftyApi(
                         }
                         ScheduledTask.from(withId)?.let(found::add)
                     }
-                } else if ("DoesNotExist" in body) {
+                } else if ("DoesNotExist" in body || (code == 403 && "NOT_AUTHORIZED" in body)) {
+                    // Newer versions answer a missing id with this 403. Without the right to see schedules, the list above was refused already.
                     lookupsWork = true
                 } else if (code == 401) {
                     main.post { onUnauthorized() }
@@ -808,6 +809,23 @@ class CraftyApi(
         private fun downloadClient(baseUrl: String): OkHttpClient {
             val url = baseUrl.toHttpUrlOrNull() ?: return httpDownloads
             return Tls.clientFor(httpDownloads, "download", url)
+        }
+
+        /**
+         * For the last piece of an upload: Crafty only answers when it has put the whole file together, which takes long for a
+         * very large one. The connection is quiet meanwhile, so the system asks now and then whether it is still there.
+         */
+        private val httpLastPiece by lazy {
+            http.newBuilder()
+                .callTimeout(0, TimeUnit.SECONDS)
+                .readTimeout(600, TimeUnit.SECONDS)
+                .socketFactory(KeepAliveSockets)
+                .build()
+        }
+
+        private fun lastPieceClient(baseUrl: String): OkHttpClient {
+            val url = baseUrl.toHttpUrlOrNull() ?: return httpLastPiece
+            return Tls.clientFor(httpLastPiece, "last piece", url)
         }
 
         /** Mojang is third party: HTTPS only, on every hop. */

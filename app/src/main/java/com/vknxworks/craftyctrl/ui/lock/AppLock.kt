@@ -1,5 +1,7 @@
 package com.vknxworks.craftyctrl.ui.lock
 
+import androidx.compose.ui.platform.LocalResources
+import android.widget.Toast
 import android.app.Application
 import android.content.Context
 import android.hardware.biometrics.BiometricPrompt
@@ -475,6 +477,7 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
         return
     }
     val context = LocalContext.current
+    val texts = LocalResources.current
     // The lock screen lives in its own window (a dialog), whose context wraps the activity rather
     // than being it, so look through the wrappers.
     val activity = remember(context) { context.findFragmentActivity() }
@@ -503,9 +506,9 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
                 runCatching {
                     showVaultPrompt(
                         activity,
-                        context.getString(R.string.lock_fingerprint_title),
+                        texts.getString(R.string.lock_fingerprint_title),
                         cipher,
-                        subtitle = context.getString(R.string.lock_fingerprint_subtitle),
+                        subtitle = texts.getString(R.string.lock_fingerprint_subtitle),
                         // Not shown, or closed by the system: offer it again next time the app is on screen.
                         onDismissed = { system -> if (system) vm.biometricShown = false },
                     ) { unlocked -> vm.unlockWithBiometric(unlocked) }
@@ -679,7 +682,9 @@ private fun LostKeyScreen(
 /** Turning the lock on or off, or changing the PIN, from Settings: a PIN screen on top of the app. */
 @Composable
 fun PinRequestScreen(request: PinRequest, vm: AppLockViewModel) {
-    val app = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val app = context.applicationContext
+    val texts = LocalResources.current
     val done = { PinRequests.request = null }
     when (request) {
         PinRequest.ENABLE -> PinSetupScreen(
@@ -708,6 +713,27 @@ fun PinRequestScreen(request: PinRequest, vm: AppLockViewModel) {
             verifyOnly = true,
             cancellable = true,
             onDone = { withContext(Dispatchers.Default) { Lock.disable(app) }; done() },
+            onCancel = done,
+        )
+        // With the PIN first: an app left open must not let somebody else's finger in for good.
+        PinRequest.FINGERPRINT -> PinSetupScreen(
+            vault = vm.vault,
+            title = stringResource(R.string.lock_fingerprint_enable_title),
+            intro = "",
+            verifyCurrent = true,
+            verifyOnly = true,
+            cancellable = true,
+            checkPin = vm.vault::allowFingerprint,
+            failed = R.string.lock_fingerprint_setup_failed,
+            onDone = {
+                val activity = checkNotNull(context.findFragmentActivity())
+                // A fresh key each time, bound to the fingerprints the phone knows now. Android can refuse the prompt.
+                val cipher = checkNotNull(withContext(Dispatchers.Default) { vm.vault.biometricEnrolCipher() })
+                showVaultPrompt(activity, texts.getString(R.string.lock_fingerprint_enable_title), cipher, subtitle = texts.getString(R.string.lock_fingerprint_enable_subtitle)) { unlocked ->
+                    if (!vm.vault.finishBiometricEnrol(unlocked)) Toast.makeText(context, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show()
+                }
+                done()
+            },
             onCancel = done,
         )
     }

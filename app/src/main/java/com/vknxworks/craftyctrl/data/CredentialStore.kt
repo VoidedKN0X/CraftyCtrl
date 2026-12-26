@@ -69,10 +69,7 @@ class CredentialStore(context: Context) {
     }
 
     /** The token, or null while it's sealed by the app lock and the app is locked. */
-    fun token(): String? {
-        val plain = prefs.getString(KEY_TOKEN, null)?.let(::decrypt) ?: return null
-        return if (LockVault.isSealed(plain)) vault.open(plain) else plain
-    }
+    fun token(): String? = unsealed(prefs.getString(KEY_TOKEN, null)?.let(::decrypt), vault::open)
 
     /**
      * The token for server alerts, which run with the app closed or locked. While the lock is on and
@@ -110,8 +107,9 @@ class CredentialStore(context: Context) {
     /** The app lock is being turned off (vault open): back to Keystore-only encryption. */
     fun unsealToken(): Unit = synchronized(WRITING) {
         // The lock's key goes after this: a login that is still encrypted with it on the disk could never be opened again.
-        if (!resealOthers(seal = false)) throw java.io.IOException("the logins can't be saved")
-        val token = token() ?: return@synchronized
+        // When the secure storage only doesn't answer now, this throws, and the lock stays on.
+        if (!resealOthers(seal = false, KeystoreCrypto::decryptUnlessBusy)) throw java.io.IOException("the logins can't be saved")
+        val token = unsealed(prefs.getString(KEY_TOKEN, null)?.let(KeystoreCrypto::decryptUnlessBusy), vault::open) ?: return@synchronized
         if (!prefs.edit().putString(KEY_TOKEN, encrypt(token)).commit()) throw java.io.IOException("the login can't be saved")
     }
 
@@ -207,13 +205,12 @@ class CredentialStore(context: Context) {
         load()?.baseUrl == baseUrl || others().any { it.baseUrl == baseUrl }
 
     /** Re-encrypts the other panels' tokens when the app lock is turned on ([seal]) or off (vault open). */
-    private fun resealOthers(seal: Boolean): Boolean {
+    private fun resealOthers(seal: Boolean, read: (String) -> String? = ::decrypt): Boolean {
         val list = readOthers()
         if (list.isEmpty()) return true
         val next = list.map { entry ->
             val stored = entry.text("token") ?: return@map entry
-            val plain = decrypt(stored) ?: return@map entry
-            val token = (if (LockVault.isSealed(plain)) vault.open(plain) else plain) ?: return@map entry
+            val token = unsealed(read(stored), vault::open) ?: return@map entry
             val again = encrypt(if (seal) wrap(token) else token)
             JsonObject(entry + ("token" to JsonPrimitive(again)))
         }
