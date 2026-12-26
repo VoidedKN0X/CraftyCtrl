@@ -9,6 +9,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vknxworks.craftyctrl.data.ChosenFile
+import com.vknxworks.craftyctrl.data.PickedUri
+import com.vknxworks.craftyctrl.data.Saving
 import com.vknxworks.craftyctrl.data.Waiting
 import com.vknxworks.craftyctrl.data.AuthMode
 import com.vknxworks.craftyctrl.data.BackupConfig
@@ -911,18 +913,11 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
         // One download at a time.
         if (downloadedBytes != null) return dropPicked(context, target, str(R.string.download_already_running))
         val resolver = context.contentResolver
-        val io = kotlinx.coroutines.Dispatchers.IO
         downloadName = name
         downloadedBytes = 0L
         downloadJob = viewModelScope.launch {
-            var begun = false
-            var done = false
-            var replaces = false
-            fun openTarget(): java.io.OutputStream {
-                val out = resolver.openOutputStream(target, "wt") ?: throw java.io.IOException("no stream")
-                begun = true
-                return out
-            }
+            val dir = context.cacheDir
+            val saving = Saving<Unit>(PickedUri(resolver, target), { dir.usableSpace }, { Waiting(dir) })
             var lastShown = 0L
             val progress = { bytes: Long ->
                 // Not every 64 KB piece needs to redraw the screen.
@@ -932,27 +927,17 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
                 }
             }
             try {
-                replaces = kotlinx.coroutines.withContext(io) { !ChosenFile.isEmpty(resolver, target) }
-                if (!replaces) fetch({ openTarget() }, progress)
-                else {
-                    val dir = context.cacheDir
-                    kotlinx.coroutines.withContext(io) { Waiting(dir) }.use { waiting ->
-                        fetch({ length ->
-                            if (length > dir.usableSpace) throw java.io.IOException("no space")
-                            waiting.sink
-                        }, progress)
-                        kotlinx.coroutines.withContext(io) { openTarget().use { waiting.copyTo(it) } }
-                    }
-                }
-                done = true
+                saving.run { open -> fetch(open, progress) }
                 _messages.send(str(R.string.downloaded_x, name))
             } catch (e: CancellationException) {
+                // Too late to stop: the file was already being replaced, and is whole.
+                if (saving.result != null) _messages.trySend(str(R.string.downloaded_x, name))
                 throw e
             } catch (e: Exception) {
                 val message = when {
                     e is CraftyException && e.httpCode in listOf(404, 405) -> str(R.string.download_not_supported)
                     e is CraftyException -> e.userMessage()
-                    replaces && !begun -> str(R.string.download_no_space_to_replace)
+                    e is com.vknxworks.craftyctrl.data.NoRoomException -> str(R.string.download_no_space_to_replace)
                     e is java.io.IOException -> str(R.string.download_cant_write)
                     else -> e.userMessage()
                 }
@@ -960,13 +945,6 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
             } finally {
                 downloadedBytes = null
                 downloadJob = null
-                if (!done) {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + io) {
-                        // A half-written file doesn't stay behind; one that was never opened only goes when it's empty.
-                        if (begun) runCatching { android.provider.DocumentsContract.deleteDocument(resolver, target) }
-                        else ChosenFile.deleteIfEmpty(resolver, target)
-                    }
-                }
             }
         }
     }
