@@ -134,7 +134,7 @@ fun GroupRow(
                 Spacer(Modifier.width(14.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, fontFamily = SystemSans, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = titleColor.copy(alpha = alpha), maxLines = 12, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         subtitle,
