@@ -681,7 +681,8 @@ class CraftyApi(
             .build()
 
         val response = try {
-            client(baseUrl).newCall(request).execute()
+            // The panel may have ended a kept connection meanwhile, and what goes out once isn't tried again.
+            client(baseUrl).let { if (once != null) it.forChanges() else it }.newCall(request).execute()
         } catch (e: IOException) {
             throw noAnswer(e, once, path)
         }
