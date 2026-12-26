@@ -333,7 +333,7 @@ object CtrlType {
 @Composable
 fun CraftyTheme(content: @Composable () -> Unit) {
     val pulseContext = androidx.compose.ui.platform.LocalContext.current
-    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
+    androidx.compose.runtime.remember(androidx.compose.ui.platform.LocalConfiguration.current) { PulseAccent.load(pulseContext); 0 }
     val dark = isSystemInDarkTheme()
     CompositionLocalProvider(
         LocalCtrlColors provides if (dark) CtrlColors.Dark else CtrlColors.Light,
