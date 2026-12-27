@@ -17,6 +17,9 @@ class AppSettings(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = com.vknxworks.craftyctrl.data.lock.TwicePrefs.of(context.applicationContext, PREFS)
 
+    /** They can't be read: everything below is the cautious standard, and nothing is saved. */
+    val unreadable: Boolean get() = prefs.unreadable
+
     // ------------------------------------------------------------ app lock
 
     val pinSet: Boolean get() = prefs.contains(KEY_PIN_HASH)

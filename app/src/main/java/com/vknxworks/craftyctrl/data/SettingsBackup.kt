@@ -105,6 +105,9 @@ data class SettingsBackup(
             )
         }
 
+        /** The settings can be read. If not, [current] would give the standard ones as if they were yours. */
+        fun readable(context: Context): Boolean = !AppSettings(context).unreadable
+
         /** The settings as they are now. */
         fun current(context: Context): SettingsBackup {
             val settings = AppSettings(context)

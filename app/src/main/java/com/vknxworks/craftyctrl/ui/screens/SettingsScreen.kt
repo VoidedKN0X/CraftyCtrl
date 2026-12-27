@@ -341,14 +341,15 @@ private fun SettingsBackupGroup(onApplied: () -> Unit) {
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val text = com.vknxworks.craftyctrl.data.SettingsBackup.current(context).toJson()
+        val text = if (com.vknxworks.craftyctrl.data.SettingsBackup.readable(context)) com.vknxworks.craftyctrl.data.SettingsBackup.current(context).toJson() else null
         ioScope.launch {
             val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+                if (text == null) com.vknxworks.craftyctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri)
+                text != null && runCatching {
+                    com.vknxworks.craftyctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess
             }
-            toast(if (ok) R.string.backup_settings_exported else R.string.backup_settings_export_failed)
+            toast(if (ok) R.string.backup_settings_exported else if (text == null) R.string.saved_unreadable else R.string.backup_settings_export_failed)
         }
     }
     val importer = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -367,6 +368,8 @@ private fun SettingsBackupGroup(onApplied: () -> Unit) {
             }
             val parsed = text?.let { com.vknxworks.craftyctrl.data.SettingsBackup.parse(it) }
             when {
+                // Compared with the standard settings, the list of changes would be wrong, and nothing could be saved.
+                !com.vknxworks.craftyctrl.data.SettingsBackup.readable(context) -> toast(R.string.saved_unreadable)
                 parsed == null -> toast(R.string.backup_settings_not_a_file)
                 parsed.changesFrom(com.vknxworks.craftyctrl.data.SettingsBackup.current(context)).isEmpty() -> toast(R.string.backup_settings_nothing_to_change)
                 else -> pending = parsed
@@ -423,8 +426,12 @@ private fun SettingsBackupGroup(onApplied: () -> Unit) {
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
-                    com.vknxworks.craftyctrl.data.SettingsBackup.apply(context, incoming)
                     pending = null
+                    if (!com.vknxworks.craftyctrl.data.SettingsBackup.readable(context)) {
+                        toast(R.string.saved_unreadable)
+                        return@TextButton
+                    }
+                    com.vknxworks.craftyctrl.data.SettingsBackup.apply(context, incoming)
                     onApplied()
                     toast(R.string.backup_settings_imported)
                 }) { Text(stringResource(R.string.backup_settings_replace)) }
