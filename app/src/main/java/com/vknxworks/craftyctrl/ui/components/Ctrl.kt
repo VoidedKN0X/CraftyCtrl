@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -723,6 +724,8 @@ fun CtrlSheet(
     onDismissRequest: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(),
     containerColor: Color = CtrlColors.Surface,
+    /** The page's messages, for a sheet that stays open when something is refused. */
+    messages: PageMessages? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
@@ -732,8 +735,16 @@ fun CtrlSheet(
         containerColor = containerColor,
         contentColor = CtrlColors.Text,
         tonalElevation = 0.dp,
-        content = content,
-    )
+    ) {
+        if (messages == null) {
+            content()
+        } else {
+            Box {
+                Column(content = content)
+                PageMessagesOver(messages, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding())
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------- popup menus

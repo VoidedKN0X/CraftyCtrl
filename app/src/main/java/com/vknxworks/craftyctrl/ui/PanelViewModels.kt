@@ -93,6 +93,7 @@ class UsersViewModel(private val api: CraftyApi) : ViewModel() {
 
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages: Flow<String> = _messages.receiveAsFlow()
+    val shown = com.vknxworks.craftyctrl.ui.components.PageMessages()
 
     init {
         load()
@@ -240,6 +241,7 @@ class RolesViewModel(private val api: CraftyApi) : ViewModel() {
 
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages: Flow<String> = _messages.receiveAsFlow()
+    val shown = com.vknxworks.craftyctrl.ui.components.PageMessages()
 
     init {
         load()

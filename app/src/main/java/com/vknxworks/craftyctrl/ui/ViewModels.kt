@@ -1016,6 +1016,7 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
 
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages: Flow<String> = _messages.receiveAsFlow()
+    val shown = com.vknxworks.craftyctrl.ui.components.PageMessages()
 
     /**
      * Asks Crafty for the stats. While the WebSocket is delivering them ([statsLive]), the timer's requests

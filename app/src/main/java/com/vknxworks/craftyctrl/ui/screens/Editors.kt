@@ -8,6 +8,7 @@ import com.vknxworks.craftyctrl.ui.components.CtrlSecondaryButton
 import com.vknxworks.craftyctrl.ui.components.CtrlSheet
 import com.vknxworks.craftyctrl.ui.components.CtrlSwitch
 import com.vknxworks.craftyctrl.ui.components.CtrlTextField
+import com.vknxworks.craftyctrl.ui.components.PageMessages
 import com.vknxworks.craftyctrl.ui.theme.Mono
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -94,6 +95,7 @@ fun TaskEditorSheet(
     onDismiss: () -> Unit,
     onSave: (JsonObject) -> Unit,
     onDelete: (() -> Unit)?,
+    messages: PageMessages,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
@@ -156,7 +158,7 @@ fun TaskEditorSheet(
         }
     }
 
-    CtrlSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+    CtrlSheet(onDismissRequest = onDismiss, sheetState = sheet, messages = messages) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -300,6 +302,7 @@ fun BackupEditorSheet(
     saving: Boolean,
     onDismiss: () -> Unit,
     onSave: (JsonObject) -> Unit,
+    messages: PageMessages,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by remember { mutableStateOf(config.name) }
@@ -315,7 +318,7 @@ fun BackupEditorSheet(
         else -> null
     }
 
-    CtrlSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+    CtrlSheet(onDismissRequest = onDismiss, sheetState = sheet, messages = messages) {
         Column(
             Modifier
                 .fillMaxWidth()

@@ -4,6 +4,9 @@ package com.vknxworks.craftyctrl.ui.screens
 import com.vknxworks.craftyctrl.ui.TabReselect
 import com.vknxworks.craftyctrl.ui.ScrollToTopOnReselect
 import com.vknxworks.craftyctrl.ui.common.rememberOnScreen
+import com.vknxworks.craftyctrl.ui.components.PageMessages
+import com.vknxworks.craftyctrl.ui.components.PageMessagesHost
+import com.vknxworks.craftyctrl.ui.components.PageMessagesOver
 import com.vknxworks.craftyctrl.ui.theme.secretTaps
 import com.vknxworks.craftyctrl.ui.theme.EggKind
 import com.vknxworks.craftyctrl.ui.theme.rememberEgg
@@ -92,8 +95,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Switch
@@ -246,14 +247,13 @@ fun ServerDetailScreen(
 ) {
     val vm: ServerDetailViewModel = viewModel(factory = viewModelFactory { initializer { ServerDetailViewModel(api, serverId) } })
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val snackbar = remember { SnackbarHostState() }
     var overflow by remember { mutableStateOf(false) }
     var confirmDeleteServer by remember { mutableStateOf(false) }
     val activity = LocalContext.current.findFragmentActivity()
     var confirmUpdate by remember { mutableStateOf(false) }
     var confirmClone by remember { mutableStateOf(false) }
 
-    LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(vm) { vm.messages.collect { vm.shown.state.showSnackbar(it) } }
     val refreshMs = rememberRefreshMs()
     PollWhileVisible(serverId to refreshMs, refreshMs) { vm.refreshStats() }
     // Live stats over Crafty's WebSocket while this page is on screen; the timer above then asks less often.
@@ -278,7 +278,7 @@ fun ServerDetailScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets.safeDrawing,
-        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = CtrlBottomBarSpace)) },
+        snackbarHost = { PageMessagesHost(vm.shown, Modifier.padding(bottom = CtrlBottomBarSpace)) },
         topBar = {
             CtrlTopBar(
                 title = {
@@ -422,6 +422,7 @@ fun ServerDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.crafty_copies_the_whole_server_folder))
                     if (vm.managing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    PageMessagesOver(vm.shown)
                 }
             },
             confirmButton = {
@@ -445,6 +446,7 @@ fun ServerDetailScreen(
                     vm.deleteServer(files) { confirmDeleteServer = false; onDeleted() }
                 })
             },
+            messages = vm.shown,
         )
     }
 }
@@ -456,6 +458,7 @@ private fun DeleteServerDialog(
     busy: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (deleteFiles: Boolean) -> Unit,
+    messages: PageMessages,
 ) {
     var typed by remember { mutableStateOf("") }
     var deleteFiles by remember { mutableStateOf(true) }
@@ -497,6 +500,7 @@ private fun DeleteServerDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                PageMessagesOver(messages)
             }
         },
         confirmButton = {
@@ -1246,6 +1250,7 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
                     vm.restoreBackup(b, name, inPlace) { restoring = null }
                 })
             },
+            messages = vm.shown,
         )
     }
     editingBackup?.let { b ->
@@ -1254,6 +1259,7 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
             saving = vm.savingEdit,
             onDismiss = { editingBackup = null },
             onSave = { fields -> vm.saveBackup(b, fields) { editingBackup = null } },
+            messages = vm.shown,
         )
     }
 }
@@ -1462,6 +1468,7 @@ private fun TaskEditor(vm: ServerDetailViewModel, e: TaskEdit, close: () -> Unit
         onDismiss = close,
         onSave = { fields -> vm.saveTask(e.task, fields, close) },
         onDelete = e.task?.let { t -> { vm.deleteTask(t, close) } },
+        messages = vm.shown,
     )
 }
 
@@ -1555,6 +1562,7 @@ private fun RestoreDialog(
     onDismiss: () -> Unit,
     onDownload: (fileName: String) -> Unit,
     onRestore: (fileName: String, inPlace: Boolean) -> Unit,
+    messages: PageMessages,
 ) {
     var picked by remember { mutableStateOf<String?>(null) }
     var typed by remember { mutableStateOf("") }
@@ -1570,81 +1578,85 @@ private fun RestoreDialog(
         icon = { Icon(Icons.Filled.SettingsBackupRestore, contentDescription = null) },
         title = { Text(stringResource(R.string.restore_from_x, config.name)) },
         text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                when {
-                    files.loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                    list.isNotEmpty() -> {
-                        Text(stringResource(R.string.pick_a_backup), style = MaterialTheme.typography.labelLarge)
-                        list.take(30).forEach { f ->
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable(enabled = !busy) { picked = f }
-                                    .padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                androidx.compose.material3.RadioButton(selected = picked == f, onClick = { picked = f }, enabled = !busy)
-                                Text(f, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Over the list, so that a refusal is seen wherever it is scrolled to.
+            Box {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    when {
+                        files.loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        list.isNotEmpty() -> {
+                            Text(stringResource(R.string.pick_a_backup), style = MaterialTheme.typography.labelLarge)
+                            list.take(30).forEach { f ->
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable(enabled = !busy) { picked = f }
+                                        .padding(vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    androidx.compose.material3.RadioButton(selected = picked == f, onClick = { picked = f }, enabled = !busy)
+                                    Text(f, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
+                        else -> {
+                            Text(
+                                stringResource(R.string.crafty_doesn_t_list_backup_files),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            CtrlTextField(
+                                value = typed,
+                                onValueChange = { typed = it },
+                                label = { Text(stringResource(R.string.backup_file_name)) },
+                                singleLine = true,
+                                enabled = !busy,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
-                    else -> {
-                        Text(
-                            stringResource(R.string.crafty_doesn_t_list_backup_files),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        CtrlTextField(
-                            value = typed,
-                            onValueChange = { typed = it },
-                            label = { Text(stringResource(R.string.backup_file_name)) },
-                            singleLine = true,
-                            enabled = !busy,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    // Save the picked archive on the phone instead of restoring it (Crafty 4.4+).
+                    if (config.id != null) {
+                        TextButton(onClick = { onDownload(name) }, enabled = name.isNotEmpty() && !busy) {
+                            Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.download_backup_to_phone))
+                        }
                     }
+                    Row(
+                        Modifier.fillMaxWidth().clickable(enabled = !busy) { inPlace = !inPlace },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = inPlace, onCheckedChange = { inPlace = it }, enabled = !busy)
+                        Column {
+                            Text(stringResource(R.string.restore_in_place), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                if (inPlace) stringResource(R.string.backup_files_overwrite_the_current_ones)
+                                else stringResource(R.string.the_server_folder_is_cleared_first),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Text(
+                        if (running) stringResource(R.string.restore_warning_running) else stringResource(R.string.everything_since_this_backup_is_lost),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    CtrlTextField(
+                        value = confirm,
+                        onValueChange = { confirm = it },
+                        placeholder = { Text("RESTORE") },
+                        singleLine = true,
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-                // Save the picked archive on the phone instead of restoring it (Crafty 4.4+).
-                if (config.id != null) {
-                    TextButton(onClick = { onDownload(name) }, enabled = name.isNotEmpty() && !busy) {
-                        Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.download_backup_to_phone))
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().clickable(enabled = !busy) { inPlace = !inPlace },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = inPlace, onCheckedChange = { inPlace = it }, enabled = !busy)
-                    Column {
-                        Text(stringResource(R.string.restore_in_place), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            if (inPlace) stringResource(R.string.backup_files_overwrite_the_current_ones)
-                            else stringResource(R.string.the_server_folder_is_cleared_first),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Text(
-                    if (running) stringResource(R.string.restore_warning_running) else stringResource(R.string.everything_since_this_backup_is_lost),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                CtrlTextField(
-                    value = confirm,
-                    onValueChange = { confirm = it },
-                    placeholder = { Text("RESTORE") },
-                    singleLine = true,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                PageMessagesOver(messages, Modifier.align(Alignment.BottomCenter))
             }
         },
         confirmButton = {

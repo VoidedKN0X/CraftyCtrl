@@ -8,6 +8,7 @@ Each version below becomes a GitHub release. To publish a new one: bump `version
 CHECKED_LINE
 
 ### Fixed
+- **When Crafty refuses a change to a user, a role, a schedule or a backup, the reason is shown where you are.** Before, it appeared behind the open sheet and couldn't be seen. The same for restoring a backup, and for cloning or deleting a server.
 - A settings file that couldn't be written to its end is deleted, not left half.
 - When your settings can't be read, they can't be exported or imported either. The page that says so already came first. Found by reading the code.
 - When Android closed CraftyCtrl while you chose a file to export to, and your settings can't be read after that, no empty file is left behind.

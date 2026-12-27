@@ -3,6 +3,7 @@
 package com.vknxworks.craftyctrl.ui.screens
 
 import com.vknxworks.craftyctrl.ui.components.NoAutofillSave
+import com.vknxworks.craftyctrl.ui.components.PageMessagesHost
 import com.vknxworks.craftyctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,8 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -158,13 +157,12 @@ private fun AuditRow(e: AuditEntry, serverNames: Map<String, String>) {
 @Composable
 fun UsersScreen(api: CraftyApi, onBack: () -> Unit) {
     val vm: UsersViewModel = viewModel(factory = viewModelFactory { initializer { UsersViewModel(api) } })
-    val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(vm) { vm.messages.collect { vm.shown.state.showSnackbar(it) } }
     val state = vm.users
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { PageMessagesHost(vm.shown) },
         topBar = {
             CtrlTopBar(
                 title = { Text(stringResource(R.string.users_title), fontWeight = FontWeight.Bold) },
@@ -207,7 +205,7 @@ fun UsersScreen(api: CraftyApi, onBack: () -> Unit) {
 private fun UserEditor(vm: UsersViewModel, d: UserDraft, existing: PanelUser?) {
     val activity = LocalContext.current.findFragmentActivity()
     var confirmDelete by remember { mutableStateOf(false) }
-    CtrlSheet(onDismissRequest = { vm.closeEditor() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    CtrlSheet(onDismissRequest = { vm.closeEditor() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), messages = vm.shown) {
         // A password is typed here: no screenshots while the editor is open.
         SecureScreen()
         // Another user's password isn't yours to save: no "save password?" from an autofill service.
@@ -373,13 +371,12 @@ private fun TypedDeleteDialog(
 @Composable
 fun RolesScreen(api: CraftyApi, onBack: () -> Unit) {
     val vm: RolesViewModel = viewModel(factory = viewModelFactory { initializer { RolesViewModel(api) } })
-    val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(vm) { vm.messages.collect { vm.shown.state.showSnackbar(it) } }
     val state = vm.roles
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.pulseBackground(),
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { PageMessagesHost(vm.shown) },
         topBar = {
             CtrlTopBar(
                 title = { Text(stringResource(R.string.roles_title), fontWeight = FontWeight.Bold) },
@@ -429,7 +426,7 @@ fun RolesScreen(api: CraftyApi, onBack: () -> Unit) {
 private fun RoleEditor(vm: RolesViewModel, d: RoleDraft, existing: PanelRole?) {
     val activity = LocalContext.current.findFragmentActivity()
     var confirmDelete by remember { mutableStateOf(false) }
-    CtrlSheet(onDismissRequest = { vm.closeEditor() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    CtrlSheet(onDismissRequest = { vm.closeEditor() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), messages = vm.shown) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp),
         ) {
