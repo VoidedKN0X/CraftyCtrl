@@ -37,6 +37,12 @@ data class PanelUser(
     val roles: Set<String> = emptySet(),
 ) {
     companion object {
+        /** From the single-user call, or null when it doesn't say every role: the editor sends them back as a whole. */
+        fun whole(o: JsonObject): PanelUser? {
+            val roles = o["roles"] as? JsonArray ?: return null
+            return from(o)?.takeIf { u -> roles.all { r -> (if (r is JsonObject) r.str("role_id") else (r as? JsonPrimitive)?.contentOrNull)?.toIntOrNull()?.toString() in u.roles } }
+        }
+
         fun from(o: JsonObject): PanelUser? {
             val id = o.str("user_id") ?: return null
             // The single-user call sends the roles as role objects; older versions as plain ids.
@@ -67,13 +73,14 @@ data class UserPermissions(
     val limits: Map<CraftyPermission, Int>,
 ) {
     companion object {
-        fun from(root: JsonElement): UserPermissions {
-            val o = (root as? JsonObject)?.obj("data") ?: JsonObject(emptyMap())
-            val mask = o.str("permissions").orEmpty()
-            val limits = o.obj("limits")
+        /** Null when Crafty doesn't say all of it: "none" and "no limit" would then be shown and sent back. */
+        fun from(root: JsonElement): UserPermissions? {
+            val o = (root as? JsonObject)?.obj("data") ?: return null
+            val mask = o.str("permissions")?.takeIf { it.length >= CraftyPermission.entries.size } ?: return null
+            val limits = o.obj("limits") ?: return null
             return UserPermissions(
-                enabled = CraftyPermission.entries.filter { mask.getOrNull(it.ordinal) == '1' }.toSet(),
-                limits = CraftyPermission.entries.associateWith { limits?.int(it.name) ?: -1 },
+                enabled = CraftyPermission.entries.filter { mask[it.ordinal] == '1' }.toSet(),
+                limits = CraftyPermission.entries.associateWith { limits.int(it.name) ?: return null },
             )
         }
     }
@@ -110,9 +117,10 @@ data class RoleServer(val serverId: String, val permissions: Set<ServerPermissio
         fun parseMask(mask: String): Set<ServerPermission> =
             ServerPermission.entries.filter { mask.getOrNull(it.ordinal) == '1' }.toSet()
 
-        fun from(o: JsonObject): RoleServer? {
-            val id = o.str("server_id") ?: return null
-            return RoleServer(id, parseMask(o.str("permissions").orEmpty()))
+        /** Every server of a role, or null when one of them can't be read: the editor sends them back as a whole. */
+        fun all(root: JsonElement): List<RoleServer>? = ((root as? JsonObject)?.get("data") as? JsonArray)?.map { e ->
+            val o = e as? JsonObject ?: return null
+            RoleServer(o.str("server_id") ?: return null, parseMask(o.str("permissions") ?: return null))
         }
     }
 }

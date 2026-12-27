@@ -579,11 +579,12 @@ class CraftyApi(
 
     /** One user, with the roles they have. */
     suspend fun user(userId: String): PanelUser =
-        (call("GET", "/users/$userId") as? JsonObject)?.obj("data")?.let(PanelUser::from)
+        (call("GET", "/users/$userId") as? JsonObject)?.obj("data")?.let(PanelUser::whole)
             ?: throw CraftyException(0, "BAD_RESPONSE", str(R.string.got_a_response_that_isn_t))
 
     suspend fun userPermissions(userId: String): UserPermissions =
         UserPermissions.from(call("GET", "/users/$userId/permissions"))
+            ?: throw CraftyException(0, "BAD_RESPONSE", str(R.string.got_a_response_that_isn_t))
 
     /** Creates a user; returns the new user's id. */
     suspend fun createUser(fields: JsonObject): String? =
@@ -603,7 +604,8 @@ class CraftyApi(
 
     /** The servers a role gives access to, with what it may do on each. Only a superuser may read this. */
     suspend fun roleServers(roleId: String): List<RoleServer> =
-        call("GET", "/roles/$roleId/servers").dataArray().mapNotNull { (it as? JsonObject)?.let(RoleServer::from) }
+        RoleServer.all(call("GET", "/roles/$roleId/servers"))
+            ?: throw CraftyException(0, "BAD_RESPONSE", str(R.string.got_a_response_that_isn_t))
 
     suspend fun createRole(fields: JsonObject) {
         call("POST", "/roles", jsonBody(fields))
