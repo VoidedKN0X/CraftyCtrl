@@ -11,6 +11,7 @@ import com.vknxworks.craftyctrl.ui.lock.findFragmentActivity
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -78,8 +79,11 @@ import com.vknxworks.craftyctrl.ui.theme.ThemePrefs
 
 // FragmentActivity (still a ComponentActivity) is needed for the biometric prompt.
 class MainActivity : FragmentActivity() {
+    private val newFile = com.vknxworks.craftyctrl.data.NewFileAsked()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        newFile.restore(savedInstanceState)
         ThemePrefs.load(this)
         ScreenPrivacy.load(this)
         com.vknxworks.craftyctrl.data.Saved.unreadable(this)
@@ -124,6 +128,29 @@ class MainActivity : FragmentActivity() {
         super.onStop()
         // Start/stop/backup progress can't be followed once Android freezes the app in the background.
         if (!isChangingConfigurations) com.vknxworks.craftyctrl.monitor.ActionProgress.onAppBackground()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        newFile.save(outState)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: android.content.Intent, requestCode: Int, options: Bundle?) {
+        newFile.opened(intent)
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = newFile.result(data) ?: return
+        val app = applicationContext
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()).launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (Saved.unreadable(app)) com.vknxworks.craftyctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri)
+        }
     }
 }
 
