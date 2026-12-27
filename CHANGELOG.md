@@ -10,6 +10,7 @@ CHECKED_LINE
 ### Fixed
 - A settings file that couldn't be written to its end is deleted, not left half.
 - When your settings can't be read, they can't be exported or imported either. The page that says so already came first. Found by reading the code.
+- When Android closed CraftyCtrl while you chose a file to export to, and your settings can't be read after that, no empty file is left behind.
 
 ## [2.23.6] - 2026-12-26
 
