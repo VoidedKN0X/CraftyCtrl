@@ -345,6 +345,7 @@ private fun TypedDeleteDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
         title = { Text(title) },
+        scrolls = true,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(body)

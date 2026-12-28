@@ -390,6 +390,7 @@ fun ServerDetailScreen(
             onDismissRequest = { confirmUpdate = false },
             icon = { Icon(Icons.Filled.SystemUpdateAlt, contentDescription = null) },
             title = { Text(stringResource(R.string.update_server_software_2)) },
+            scrolls = true,
             text = {
                 Text(
                     if (url == null) {
@@ -420,8 +421,11 @@ fun ServerDetailScreen(
             title = { Text(stringResource(R.string.clone_this_server)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.crafty_copies_the_whole_server_folder))
-                    if (vm.managing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    // The refusal stays in sight below; the rest scrolls when there is too little room.
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.crafty_copies_the_whole_server_folder))
+                        if (vm.managing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
                     PageMessagesOver(vm.shown)
                 }
             },
@@ -470,36 +474,39 @@ private fun DeleteServerDialog(
         title = { Text(stringResource(R.string.delete_x_2, serverName)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    if (running) stringResource(R.string.delete_server_body_running) else stringResource(R.string.delete_server_body),
-                )
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = !busy) { deleteFiles = !deleteFiles },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = deleteFiles, onCheckedChange = { deleteFiles = it }, enabled = !busy)
-                    Column {
-                        Text(stringResource(R.string.also_delete_its_files), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            if (deleteFiles) stringResource(R.string.the_server_folder_world_configs_server)
-                            else stringResource(R.string.files_stay_on_the_crafty_machine),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                // The refusal stays in sight below; the rest scrolls when there is too little room.
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        if (running) stringResource(R.string.delete_server_body_running) else stringResource(R.string.delete_server_body),
+                    )
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !busy) { deleteFiles = !deleteFiles },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = deleteFiles, onCheckedChange = { deleteFiles = it }, enabled = !busy)
+                        Column {
+                            Text(stringResource(R.string.also_delete_its_files), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                if (deleteFiles) stringResource(R.string.the_server_folder_world_configs_server)
+                                else stringResource(R.string.files_stay_on_the_crafty_machine),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
+                    CtrlTextField(
+                        value = typed,
+                        onValueChange = { typed = it },
+                        label = { Text(stringResource(R.string.type_the_server_name_to_confirm)) },
+                        placeholder = { Text(serverName) },
+                        singleLine = true,
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-                CtrlTextField(
-                    value = typed,
-                    onValueChange = { typed = it },
-                    label = { Text(stringResource(R.string.type_the_server_name_to_confirm)) },
-                    placeholder = { Text(serverName) },
-                    singleLine = true,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 PageMessagesOver(messages)
             }
         },
@@ -618,6 +625,7 @@ private fun OverviewTab(vm: ServerDetailViewModel, onManage: (ManagePage) -> Uni
         CtrlDialog(
             onDismissRequest = vm::dismissEula,
             title = { Text(stringResource(R.string.accept_the_minecraft_eula)) },
+            scrolls = true,
             text = {
                 Text(
                     stringResource(R.string.this_server_won_t_start_until),
@@ -1448,6 +1456,7 @@ private fun SchedulesTab(vm: ServerDetailViewModel) {
         CtrlDialog(
             onDismissRequest = { confirmRun = null },
             title = { Text(stringResource(R.string.run_x_now, t.name)) },
+            scrolls = true,
             text = { Text(t.command?.let { "${t.actionLabel}: $it" } ?: t.actionLabel) },
             confirmButton = { TextButton(onClick = { confirmRun = null; vm.runTaskNow(t) }) { Text(stringResource(R.string.run_now)) } },
             dismissButton = { TextButton(onClick = { confirmRun = null }) { Text(stringResource(R.string.cancel)) } },
@@ -1715,6 +1724,7 @@ private fun PowerDialog(
         sensitive = true,
         onDismissRequest = onDismiss,
         title = { Text("${action.label} ${serverName.ifBlank { "server" }}?") },
+        scrolls = true,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(action.confirmText.orEmpty())

@@ -66,6 +66,7 @@ fun SavedScreen(onReady: suspend () -> Unit) {
     if (sure) CtrlDialog(
         onDismissRequest = { sure = false },
         title = { Text(stringResource(R.string.saved_unreadable_sure)) },
+        scrolls = true,
         text = { Text(stringResource(R.string.saved_unreadable_sure_body)) },
         confirmButton = {
             TextButton(onClick = {

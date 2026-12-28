@@ -474,6 +474,7 @@ fun FilesTab(vm: ServerDetailViewModel, onOpenFile: (String) -> Unit) {
             sensitive = true,
             onDismissRequest = { confirmDelete = null },
             title = { Text(stringResource(R.string.delete_x_2, e.name)) },
+            scrolls = true,
             text = {
                 Text(
                     if (e.isDir) stringResource(R.string.this_folder_and_everything_inside_it)
@@ -502,6 +503,7 @@ fun FilesTab(vm: ServerDetailViewModel, onOpenFile: (String) -> Unit) {
         CtrlDialog(
             onDismissRequest = { binaryWarning = null },
             title = { Text(stringResource(R.string.can_t_edit_x, e.name)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.this_looks_like_a_binary_file)) },
             confirmButton = { TextButton(onClick = { binaryWarning = null }) { Text(stringResource(R.string.ok)) } },
         )
@@ -689,6 +691,7 @@ fun FileEditorScreen(api: CraftyApi, serverId: String, path: String, onBack: () 
         CtrlDialog(
             onDismissRequest = { confirmLeave = false },
             title = { Text(stringResource(R.string.discard_changes)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.unsaved_edits_to_x, path.substringAfterLast('/'))) },
             confirmButton = {
                 TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.discard), color = MaterialTheme.colorScheme.error) }

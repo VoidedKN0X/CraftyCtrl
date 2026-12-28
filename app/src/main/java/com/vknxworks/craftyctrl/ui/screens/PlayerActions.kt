@@ -199,6 +199,7 @@ fun PlayerSheet(
             sensitive = true,
             onDismissRequest = { confirm = null },
             title = { Text(c.title) },
+            scrolls = true,
             text = { Text(c.body) },
             confirmButton = {
                 TextButton(onClick = { confirm = null; run(c.command, c.done) }) {

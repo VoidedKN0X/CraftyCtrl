@@ -108,6 +108,7 @@ fun LoginScreen(vm: SessionViewModel, adding: Boolean = false, again: Boolean = 
             onDismissRequest = { confirmHttp = null },
             icon = { Icon(Icons.Outlined.LockOpen, contentDescription = null) },
             title = { Text(stringResource(R.string.http_title)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.http_body, address)) },
             confirmButton = {
                 TextButton(onClick = {
@@ -135,6 +136,7 @@ fun LoginScreen(vm: SessionViewModel, adding: Boolean = false, again: Boolean = 
             onDismissRequest = { vm.dismissCertPrompt() },
             icon = { Icon(Icons.Outlined.LockOpen, contentDescription = null) },
             title = { Text(stringResource(if (cert.replacesOther) R.string.cert_changed_title else R.string.cert_title)) },
+            scrolls = true,
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(if (cert.replacesOther) R.string.cert_changed_body else R.string.cert_body, cert.host))

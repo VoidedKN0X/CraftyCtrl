@@ -184,6 +184,7 @@ fun ServerListScreen(
             onDismissRequest = { if (!vm.broadcasting) broadcastOpen = false },
             icon = { Icon(Icons.Outlined.Campaign, contentDescription = null) },
             title = { Text(stringResource(R.string.broadcast)) },
+            scrolls = true,
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(

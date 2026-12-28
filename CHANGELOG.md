@@ -3,13 +3,14 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
-## [2.23.7] - 2026-12-27
+## [2.23.7] - 2026-12-28
 
 CHECKED_LINE
 
 ### Fixed
 - **When Crafty refuses a change to a user, a role, a schedule or a backup, the reason is shown where you are.** Before, it appeared behind the open sheet and couldn't be seen. The same for restoring a backup, and for cloning or deleting a server.
-- **Saving a user or a role no longer takes away what Crafty didn't say.** When Crafty's answer had no roles, permissions or servers in it, CraftyCtrl took that for "none", and "Save" sent that back. Now they are left as they are, and the page says so. Found by reading the code.
+- **Saving a user or a role no longer takes away what Crafty didn't say.** When Crafty's answer had no roles, permissions or servers in it, CraftyCtrl took that for "none", and "Save" sent that back. Now they are left as they are, and the page says so. Found by reading the code, then seen with 2.23.6 and a made-up panel.
+- With large text and the phone on its side, the words of a question can be scrolled. Before, their end was cut off.
 - A settings file that couldn't be written to its end is deleted, not left half.
 - When your settings can't be read, they can't be exported or imported either. The page that says so already came first. Found by reading the code.
 - When Android closed CraftyCtrl while you chose a file to export to, and your settings can't be read after that, no empty file is left behind.

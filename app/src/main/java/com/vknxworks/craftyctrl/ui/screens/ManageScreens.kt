@@ -198,6 +198,7 @@ fun ServerPropertiesScreen(api: CraftyApi, serverId: String, onBack: () -> Unit)
         CtrlDialog(
             onDismissRequest = { confirmLeave = false },
             title = { Text(stringResource(R.string.discard_changes)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.your_changes_to_server_properties_haven)) },
             confirmButton = { TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.discard), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.keep_editing)) } },
@@ -426,6 +427,7 @@ fun PlayersScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
                     },
                 )
             },
+            scrolls = true,
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     CtrlTextField(

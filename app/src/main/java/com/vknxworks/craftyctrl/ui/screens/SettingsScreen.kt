@@ -405,6 +405,7 @@ private fun SettingsBackupGroup(onApplied: () -> Unit) {
         com.vknxworks.craftyctrl.ui.components.CtrlDialog(
             onDismissRequest = { pending = null },
             title = { Text(stringResource(R.string.backup_settings_confirm_title)) },
+            scrolls = true,
             text = {
                 androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.backup_settings_confirm_body))

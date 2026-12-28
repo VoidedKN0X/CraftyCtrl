@@ -303,6 +303,7 @@ fun YouScreen(
             onDismissRequest = { removing = null },
             icon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },
             title = { Text(stringResource(R.string.panel_remove_title)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.panel_remove_body, panel.baseUrl.substringAfter("://"))) },
             confirmButton = {
                 TextButton(onClick = { removing = null; onRemovePanel(panel) }) {
@@ -318,6 +319,7 @@ fun YouScreen(
             onDismissRequest = { confirmSignOut = false },
             icon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },
             title = { Text(stringResource(R.string.sign_out_title)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.sign_out_body)) },
             confirmButton = {
                 TextButton(onClick = { confirmSignOut = false; onSignOut() }) {

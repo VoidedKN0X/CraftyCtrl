@@ -191,6 +191,7 @@ fun AddonsScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
             sensitive = true,
             onDismissRequest = { removing = null },
             title = { Text(stringResource(R.string.remove_x_2, a.name)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.addon_delete_body, a.fileName, a.folder.substringAfterLast('/'))) },
             confirmButton = { TextButton(onClick = { vm.delete(a); removing = null }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },

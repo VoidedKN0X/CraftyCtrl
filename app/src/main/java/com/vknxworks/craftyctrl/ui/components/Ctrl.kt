@@ -20,6 +20,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -691,6 +693,8 @@ fun CtrlDialog(
     // A destructive confirmation (delete, restore, Forgot PIN?): other apps' floating windows are hidden over it
     // while it shows.
     sensitive: Boolean = false,
+    // The text scrolls when large letters or a phone on its side leave too little room. Not for a text with its own scrolling.
+    scrolls: Boolean = false,
     // The app lock's own dialogs ("Forgot PIN?"): also hidden from apps that misuse accessibility.
     lockDialog: Boolean = false,
 ) {
@@ -704,7 +708,7 @@ fun CtrlDialog(
         dismissButton = dismissButton,
         icon = icon,
         title = title,
-        text = text,
+        text = if (scrolls && text != null) ({ Box(Modifier.verticalScroll(rememberScrollState())) { text() } }) else text,
         shape = DialogShape,
         containerColor = CtrlColors.Surface,
         iconContentColor = CtrlColors.AccentText,

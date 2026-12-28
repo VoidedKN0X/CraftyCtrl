@@ -284,6 +284,7 @@ fun TaskEditorSheet(
             sensitive = true,
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_this_schedule)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.x_will_stop_running_this_can, existing?.name.orEmpty())) },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; onDelete() }) {
