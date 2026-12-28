@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.craftyctrl.ui.components
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.vknxworks.craftyctrl.ui.theme.IslandShapes
@@ -693,11 +694,15 @@ fun CtrlDialog(
     // A destructive confirmation (delete, restore, Forgot PIN?): other apps' floating windows are hidden over it
     // while it shows.
     sensitive: Boolean = false,
-    // The text scrolls when large letters or a phone on its side leave too little room. Not for a text with its own scrolling.
+    // The text scrolls when large letters or a phone on its side leave too little room, on a low screen together
+    // with the title. Not for a text with its own scrolling.
     scrolls: Boolean = false,
+    // Stays in sight under a text that scrolls, such as the reason of a refusal.
+    under: (@Composable () -> Unit)? = null,
     // The app lock's own dialogs ("Forgot PIN?"): also hidden from apps that misuse accessibility.
     lockDialog: Boolean = false,
 ) {
+    val low = scrolls && text != null && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -706,9 +711,22 @@ fun CtrlDialog(
         },
         modifier = modifier.border(1.dp, CtrlColors.CardBorder, DialogShape),
         dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = if (scrolls && text != null) ({ Box(Modifier.verticalScroll(rememberScrollState())) { text() } }) else text,
+        icon = icon.takeUnless { low },
+        title = title.takeUnless { low },
+        text = if (!scrolls || text == null) text else ({
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    if (low && title != null) {
+                        CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) {
+                            ProvideTextStyle(MaterialTheme.typography.headlineSmall) { title() }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                    }
+                    text()
+                }
+                under?.invoke()
+            }
+        }),
         shape = DialogShape,
         containerColor = CtrlColors.Surface,
         iconContentColor = CtrlColors.AccentText,
