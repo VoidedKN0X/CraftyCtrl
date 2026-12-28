@@ -689,6 +689,14 @@ private fun Modifier.gapWhenShown(gap: Dp): Modifier = layout { measurable, cons
     if (shown.height == 0) layout(shown.width, 0) {} else layout(shown.width, shown.height + space) { shown.place(0, space) }
 }
 
+/** A title takes at most a quarter of the window, and scrolls beyond that: with the largest text and the phone on its side it left no room for the text below. */
+@Composable
+private fun titleWithRoom(title: @Composable () -> Unit, hasText: Boolean): @Composable () -> Unit {
+    if (!hasText) return title
+    val most = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 4).toDp() }
+    return { Box(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) { title() } }
+}
+
 /** Dialog: surface fill, 26 dp corners, 1 dp border. Same slots as Material's AlertDialog. */
 @Composable
 fun CtrlDialog(
@@ -721,7 +729,7 @@ fun CtrlDialog(
         modifier = modifier.border(1.dp, CtrlColors.CardBorder, DialogShape),
         dismissButton = dismissButton,
         icon = icon.takeUnless { low },
-        title = title.takeUnless { low },
+        title = if (low) null else title?.let { titleWithRoom(it, text != null && !scrolls) },
         text = if (!scrolls || text == null) text else ({
             Column {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
