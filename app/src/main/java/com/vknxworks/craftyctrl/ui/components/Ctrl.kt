@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.craftyctrl.ui.components
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -680,6 +682,13 @@ fun CtrlTextField(
 
 // ---------------------------------------------------------------- dialogs and sheets
 
+/** Room above something that is only there now and then: none while it is empty. */
+private fun Modifier.gapWhenShown(gap: Dp): Modifier = layout { measurable, constraints ->
+    val space = gap.roundToPx()
+    val shown = measurable.measure(constraints.offset(vertical = -space))
+    if (shown.height == 0) layout(shown.width, 0) {} else layout(shown.width, shown.height + space) { shown.place(0, space) }
+}
+
 /** Dialog: surface fill, 26 dp corners, 1 dp border. Same slots as Material's AlertDialog. */
 @Composable
 fun CtrlDialog(
@@ -714,7 +723,7 @@ fun CtrlDialog(
         icon = icon.takeUnless { low },
         title = title.takeUnless { low },
         text = if (!scrolls || text == null) text else ({
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                     if (low && title != null) {
                         CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) {
@@ -724,7 +733,7 @@ fun CtrlDialog(
                     }
                     text()
                 }
-                under?.invoke()
+                if (under != null) Box(Modifier.gapWhenShown(12.dp).verticalScroll(rememberScrollState())) { under() }
             }
         }),
         shape = DialogShape,
