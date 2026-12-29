@@ -725,7 +725,7 @@ fun CtrlDialog(
     // The app lock's own dialogs ("Forgot PIN?"): also hidden from apps that misuse accessibility.
     lockDialog: Boolean = false,
 ) {
-    val low = scrolls && text != null && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    val low = scrolls && text != null && with(LocalDensity.current) { fontScale >= 1.3f || LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -759,7 +759,7 @@ fun CtrlDialog(
         titleContentColor = CtrlColors.Text,
         textContentColor = CtrlColors.Muted,
         tonalElevation = 0.dp,
-        // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+        // Wider on a low screen or with large text: more of the text is in sight, and a button's words stay together.
         properties = if (!low) properties else DialogProperties(
             dismissOnBackPress = properties.dismissOnBackPress,
             dismissOnClickOutside = properties.dismissOnClickOutside,
