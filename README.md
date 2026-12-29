@@ -42,7 +42,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Back up and restore settings** to a file that never holds a login, address or PIN
 - **English, Dutch, French and German**, following the phone's language
 - **App lock** with its own PIN and optional fingerprint unlock; your Crafty login stays encrypted while the app is locked, and two switches keep the app out of screenshots and the recent apps view
-- The Ctrl / Pulse look shared by every Ctrl app: dark and light modes that follow your phone, one accent colour per app (or your wallpaper's), your phone's own font and JetBrains Mono
+- The Ctrl Tonal look shared by every Ctrl app: dark and light modes that follow your phone, one accent colour per app (or your wallpaper's), your phone's own fonts
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one when you copy a console or log line by holding it and after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 
 ## Requirements
 
@@ -185,11 +186,9 @@ CraftyCtrl is free and open source. If it's useful to you, you can support devel
 
 Found a bug or have an idea? [Open an issue](https://github.com/VoidedKN0X/CraftyCtrl/issues/new/choose) and pick **Bug report** or **Feature request**; the form asks for what's needed.
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 ## The Ctrl series
 
-Native apps for self-hosted services and everyday tools, all with the same Ctrl / Pulse design. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
+Native apps for self-hosted services and everyday tools, all with the same Ctrl Tonal design. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
 
 | App | What it's for | Android | Linux |
 | --- | --- | --- | --- |
@@ -250,6 +249,6 @@ Native apps for self-hosted services and everyday tools, all with the same Ctrl 
 
 CraftyCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The app bundles one font, [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) by JetBrains, under the [SIL Open Font License 1.1](https://openfontlicense.org) (licence text in `app/src/main/assets/licenses/`). Everything else uses your phone's own font.
+The app uses your phone's own fonts; none are bundled.
 
 CraftyCtrl is an independent app and isn't made by or affiliated with Crafty Controller (Arcadia Technology) or Mojang/Microsoft.
