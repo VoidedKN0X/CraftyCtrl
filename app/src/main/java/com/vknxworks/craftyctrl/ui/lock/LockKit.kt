@@ -142,7 +142,8 @@ fun ResetLockDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
         lockDialog = true,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.lock_reset_keep)) },
-        text = { Text(stringResource(R.string.lock_reset_keep_body), Modifier.verticalScroll(rememberScrollState())) },
+        scrolls = true,
+        text = { Text(stringResource(R.string.lock_reset_keep_body)) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.lock_reset_keep_confirm)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.lock_cancel)) } },
     )
@@ -158,7 +159,8 @@ fun ForgotPinDialog(body: String, confirm: String, onDismiss: () -> Unit, onConf
         lockDialog = true,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (sure) R.string.lock_erase_sure_title else R.string.lock_forgot_title)) },
-        text = { Text(if (sure) stringResource(R.string.lock_erase_sure_body) else body, Modifier.verticalScroll(rememberScrollState())) },
+        scrolls = true,
+        text = { Text(if (sure) stringResource(R.string.lock_erase_sure_body) else body) },
         confirmButton = {
             TextButton(onClick = { if (sure) onConfirm() else sure = true }) {
                 Text(if (sure) confirm else stringResource(R.string.lock_erase_continue), color = MaterialTheme.colorScheme.error)
