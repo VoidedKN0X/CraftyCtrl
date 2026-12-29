@@ -1,6 +1,12 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.craftyctrl.ui.components
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import com.vknxworks.craftyctrl.ui.theme.LocalCtrlColors
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -724,10 +730,13 @@ fun CtrlDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             if (sensitive || lockDialog) com.vknxworks.craftyctrl.ui.lock.SensitiveWindowEffect(sensitiveData = lockDialog)
-            confirmButton()
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
         },
-        modifier = modifier.border(1.dp, CtrlColors.CardBorder, DialogShape),
-        dismissButton = dismissButton,
+        modifier = (if (low) modifier.padding(horizontal = 16.dp) else modifier).border(1.dp, CtrlColors.CardBorder, DialogShape),
         icon = icon.takeUnless { low },
         title = if (low) null else title?.let { titleWithRoom(it, text != null && !scrolls) },
         text = if (!scrolls || text == null) text else ({
@@ -750,8 +759,27 @@ fun CtrlDialog(
         titleContentColor = CtrlColors.Text,
         textContentColor = CtrlColors.Muted,
         tonalElevation = 0.dp,
-        properties = properties,
+        // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+        properties = if (!low) properties else DialogProperties(
+            dismissOnBackPress = properties.dismissOnBackPress,
+            dismissOnClickOutside = properties.dismissOnClickOutside,
+            securePolicy = properties.securePolicy,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = properties.decorFitsSystemWindows,
+        ),
     )
+}
+
+/** A sheet is a window of its own, and Material sets the colour of its status bar letters only once: they follow a change between light and dark here. */
+@Composable
+private fun SheetBars() {
+    val view = LocalView.current
+    val dark = LocalCtrlColors.current.isDark
+    SideEffect {
+        (view.parent as? DialogWindowProvider)?.window?.let { w ->
+            WindowCompat.getInsetsController(w, view).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        }
+    }
 }
 
 /**
@@ -775,6 +803,7 @@ fun CtrlSheet(
         contentColor = CtrlColors.Text,
         tonalElevation = 0.dp,
     ) {
+        SheetBars()
         if (messages == null) {
             content()
         } else {
