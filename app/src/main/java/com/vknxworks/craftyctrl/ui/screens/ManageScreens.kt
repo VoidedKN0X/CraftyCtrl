@@ -328,10 +328,12 @@ fun PlayersScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
             )
         },
         floatingActionButton = {
+            // Android leaves the words of this button out for a screen reader and reads its icon.
+            val addLabel = if (current == PlayerList.BANNED_IPS) stringResource(R.string.ban_an_ip) else if (current.name.startsWith("BANNED")) stringResource(R.string.ban_a_player) else stringResource(R.string.add)
             ExtendedFloatingActionButton(
                 onClick = { adding = current },
-                icon = { Icon(Icons.Filled.PersonAdd, contentDescription = null) },
-                text = { Text(if (current == PlayerList.BANNED_IPS) stringResource(R.string.ban_an_ip) else if (current.name.startsWith("BANNED")) stringResource(R.string.ban_a_player) else stringResource(R.string.add)) },
+                icon = { Icon(Icons.Filled.PersonAdd, contentDescription = addLabel) },
+                text = { Text(addLabel) },
             )
         },
     ) { padding ->
