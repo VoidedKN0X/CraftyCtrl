@@ -646,6 +646,7 @@
     <string name="clear_x_s_inventory">Vider l\'inventaire de %1$s ?</string>
     <string name="everything_they_re_carrying_is_deleted">Tout ce que le joueur porte est supprimé. C\'est irréversible.</string>
     <string name="cleared_x_s_inventory">Inventaire de %1$s vidé</string>
+    <string name="kill_player">Tuer</string>
     <string name="kill_x">Tuer %1$s ?</string>
     <string name="they_ll_respawn_and_may_drop">Le joueur réapparaîtra et peut perdre ses objets.</string>
     <string name="killed_x">%1$s tué</string>

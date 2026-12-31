@@ -151,7 +151,7 @@ fun SettingsScreen(api: com.vknxworks.craftyctrl.data.CraftyApi, onBack: () -> U
                         icon = Icons.Outlined.NotificationsOff,
                         iconTint = MaterialTheme.colorScheme.error,
                         onClick = askNotify,
-                        trailing = { TextButton(onClick = askNotify) { Text(stringResource(R.string.allow), color = com.vknxworks.craftyctrl.ui.theme.CtrlColors.AccentText) } },
+                        wordButton = true, trailing = { TextButton(onClick = askNotify) { Text(stringResource(R.string.allow), color = com.vknxworks.craftyctrl.ui.theme.CtrlColors.AccentText) } },
                     )
                 }
                 if (!canNotify && alerts) {

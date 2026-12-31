@@ -644,6 +644,7 @@
     <string name="clear_x_s_inventory">Clear %1$s\'s inventory?</string>
     <string name="everything_they_re_carrying_is_deleted">Everything they\'re carrying is deleted. This can\'t be undone.</string>
     <string name="cleared_x_s_inventory">Cleared %1$s\'s inventory</string>
+    <string name="kill_player">Kill</string>
     <string name="kill_x">Kill %1$s?</string>
     <string name="they_ll_respawn_and_may_drop">They\'ll respawn and may drop their items.</string>
     <string name="killed_x">Killed %1$s</string>

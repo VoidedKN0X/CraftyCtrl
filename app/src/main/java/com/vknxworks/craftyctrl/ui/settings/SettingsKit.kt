@@ -114,8 +114,11 @@ fun GroupRow(
     showChevron: Boolean = false,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    // A button with a word in it: with large text it stands under the text, where beside it a narrow column of letters was left.
+    wordButton: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val below = wordButton && trailing != null && androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
     val alpha = if (enabled) 1f else 0.45f
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(CtrlColors.CardBorder))
@@ -142,8 +145,9 @@ fun GroupRow(
                         color = CtrlColors.Muted.copy(alpha = alpha),
                     )
                 }
+                if (below) Box(Modifier.align(Alignment.End)) { trailing?.invoke() }
             }
-            if (trailing != null) {
+            if (trailing != null && !below) {
                 Spacer(Modifier.width(12.dp))
                 trailing()
             } else if (showChevron) {

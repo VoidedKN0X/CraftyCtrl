@@ -3,6 +3,14 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.9] - 2026-12-31
+
+### Fixed
+- **With the phone on its side, everything in a player's panel can be reached.** It didn't scroll, so kicking, banning and the rest at its end stood below the screen.
+- **A question with a field stays above the keyboard.** With the keyboard open, its buttons were behind it, such as "Send" for a message to all servers, with large text and with the phone on its side.
+- In German, French and Dutch, the button in a player's panel to kill the player has its own word. It had the one for stopping a server by force.
+- With large text, the row in Settings that says that notifications are blocked can be read. Its button stands under the words now.
+
 ## [2.23.8] - 2026-12-30
 
 Checked before this release was published, on a Samsung Galaxy S9, with test copies shrunk like the released one that could only reach a made-up Crafty panel on a computer, and without a crash of CraftyCtrl. The phone went from dark to light and back while a message for all servers was being typed, with the question for signing out open, with a list open, and halfway through a PIN: with 2.23.7 all four were gone, with this version they stayed. A console command was typed, survived the same change, and was sent once. Updated from 2.23.7 with the app lock on: a wrong PIN was refused and the right one opened the app. "Forgot PIN?" and the question after it could be read to the last letter and had whole buttons, in four languages, in normal and the largest text, upright and on its side. The status bar behind an open list followed the change between light and dark. The icon was looked at in the list of apps and on the home page, by day and by night, and in Android's themed icons. On an Android emulator, the question for a message to all servers was opened with normal, larger and the largest text, upright and on its side, also with the keyboard open. **Not tried:** a real Crafty panel, a real finger, and other home screens than the one of the test phone.

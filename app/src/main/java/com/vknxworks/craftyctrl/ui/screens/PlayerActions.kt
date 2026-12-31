@@ -2,6 +2,9 @@
 
 package com.vknxworks.craftyctrl.ui.screens
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.imePadding
 import com.vknxworks.craftyctrl.ui.components.CtrlDialog
 import com.vknxworks.craftyctrl.ui.components.CtrlSheet
 import com.vknxworks.craftyctrl.ui.components.CtrlTextField
@@ -95,8 +98,10 @@ fun PlayerSheet(
         Column(
             Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
+                .imePadding()
                 .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -180,7 +185,7 @@ fun PlayerSheet(
                 ActionChip(stringResource(R.string.clear_inventory), Icons.Filled.DeleteSweep, ready) {
                     confirm = Confirm(str(R.string.clear_x_s_inventory, name), str(R.string.everything_they_re_carrying_is_deleted), "clear $t", str(R.string.cleared_x_s_inventory, name))
                 }
-                ActionChip(stringResource(R.string.power_kill), Icons.Filled.HeartBroken, ready) {
+                ActionChip(stringResource(R.string.kill_player), Icons.Filled.HeartBroken, ready) {
                     confirm = Confirm(str(R.string.kill_x, name), str(R.string.they_ll_respawn_and_may_drop), "kill $t", str(R.string.killed_x, name))
                 }
             }

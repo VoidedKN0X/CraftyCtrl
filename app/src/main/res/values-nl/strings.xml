@@ -640,6 +640,7 @@
     <string name="clear_x_s_inventory">De inventaris van %1$s leegmaken?</string>
     <string name="everything_they_re_carrying_is_deleted">Alles wat die speler bij zich heeft wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="cleared_x_s_inventory">Inventaris van %1$s leeggemaakt</string>
+    <string name="kill_player">Doden</string>
     <string name="kill_x">%1$s doden?</string>
     <string name="they_ll_respawn_and_may_drop">Die speler respawnt en laat mogelijk zijn items vallen.</string>
     <string name="killed_x">%1$s gedood</string>

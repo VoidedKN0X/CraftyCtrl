@@ -723,6 +723,7 @@ private fun NameDialog(
     val error = if (name.isEmpty()) null else validName(name)
     CtrlDialog(
         onDismissRequest = onDismiss,
+        scrolls = true,
         title = { Text(title) },
         text = {
             CtrlTextField(

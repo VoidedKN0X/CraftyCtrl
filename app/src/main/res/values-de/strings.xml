@@ -646,6 +646,7 @@
     <string name="clear_x_s_inventory">Inventar von %1$s leeren?</string>
     <string name="everything_they_re_carrying_is_deleted">Alles, was der Spieler trägt, wird gelöscht. Das kann nicht rückgängig gemacht werden.</string>
     <string name="cleared_x_s_inventory">Inventar von %1$s geleert</string>
+    <string name="kill_player">Töten</string>
     <string name="kill_x">%1$s töten?</string>
     <string name="they_ll_respawn_and_may_drop">Der Spieler respawnt und verliert eventuell seine Gegenstände.</string>
     <string name="killed_x">%1$s getötet</string>
