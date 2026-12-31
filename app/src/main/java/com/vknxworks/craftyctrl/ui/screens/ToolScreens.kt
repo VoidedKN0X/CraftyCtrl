@@ -54,6 +54,7 @@ import androidx.annotation.StringRes
 import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.str
 import androidx.compose.ui.res.stringResource
+import com.vknxworks.craftyctrl.ui.components.keyboardOnItsSide
 
 // ================================================================ plugins & mods
 
@@ -218,7 +219,7 @@ fun LogsScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            CtrlTopBar(
+            if (!keyboardOnItsSide()) CtrlTopBar(
                 title = {
                     Column {
                         Text(open?.name ?: stringResource(R.string.page_logs), maxLines = 1, overflow = TextOverflow.Ellipsis)

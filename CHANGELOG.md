@@ -3,6 +3,14 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.10] - 2026-12-31
+
+CHECKED
+
+### Fixed
+- **With the phone on its side, you see what you type in the console.** With the keyboard open, the field for a command and the one for searching the console stood out of sight. Now the page's title and what else stood around the field make room while the keyboard is open.
+- The search in a log, the server settings and the editor for files have more room there too: the title makes way while the keyboard is open.
+
 ## [2.23.9] - 2026-12-31
 
 Checked before this release was published, with a made-up Crafty panel on a computer, with builds shrunk like the released one that could reach nothing else, and without a crash of CraftyCtrl. **On a Samsung Galaxy S9:** updated from 2.23.8 with the app lock on, where a wrong PIN was refused and the right one opened the app; and the app lock turned off and on again. **On an Android emulator:** a player's panel on its side, in English and in German with the largest text, to its last button, which was used on a made-up player; the word typed in that panel's lowest field, the reason, stayed in sight above the keyboard, upright and on its side, in both; a message for all servers typed with the keyboard open, with normal and with the largest text, on its side and upright, of one and of several lines, also when the phone was turned: the text stayed in sight, "Send" was reached and all five running servers got it; the lowest fields of the panels for schedules and backups, upright and on its side. In 2.23.8, "Send" could not be reached there on its side while the keyboard was open. Also there, changed, saved and read again after a new start: a server's options, its server.properties (72 settings), its backup settings, new schedules of each kind, of which one was changed and deleted again, and CraftyCtrl's own settings; players were put on and taken off the four lists of a stopped server, and a running one got them as commands; a new user, a new role and a new server were made, with their choices in what the panel received; in the panels for schedules and backups, a tap on the words turned the switches. **Not tried:** a real Crafty panel, a real finger, and signing in while the app lock is being turned off.

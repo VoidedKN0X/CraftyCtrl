@@ -64,6 +64,7 @@ import com.vknxworks.craftyctrl.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.vknxworks.craftyctrl.str
+import com.vknxworks.craftyctrl.ui.components.keyboardOnItsSide
 
 // ================================================================ server.properties
 
@@ -102,7 +103,7 @@ fun ServerPropertiesScreen(api: CraftyApi, serverId: String, onBack: () -> Unit)
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            CtrlTopBar(
+            if (!keyboardOnItsSide()) CtrlTopBar(
                 title = {
                     Column {
                         Text(stringResource(R.string.page_properties), fontWeight = FontWeight.Bold)
@@ -139,7 +140,7 @@ fun ServerPropertiesScreen(api: CraftyApi, serverId: String, onBack: () -> Unit)
             }
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
             if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             vm.error?.let { ErrorBanner(it, Modifier.padding(16.dp), onRetry = vm::load) }
             if (vm.error == null && !vm.loading || vm.original.isNotEmpty()) {
@@ -505,7 +506,7 @@ fun ServerOptionsScreen(api: CraftyApi, serverId: String, onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
             val st = vm.config
             if (st.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             st.error?.let { ErrorBanner(it, Modifier.padding(16.dp), onRetry = vm::load) }

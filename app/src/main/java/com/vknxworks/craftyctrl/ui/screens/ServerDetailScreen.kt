@@ -109,6 +109,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.filled.Add
@@ -221,6 +222,8 @@ import androidx.annotation.StringRes
 import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.str
 import androidx.compose.ui.res.stringResource
+import com.vknxworks.craftyctrl.ui.components.keyboardOnItsSide
+import androidx.compose.ui.focus.onFocusChanged
 
 private enum class DetailTab(@StringRes private val titleRes: Int, val icon: ImageVector) {
     OVERVIEW(R.string.tab_overview, Icons.Filled.Dashboard),
@@ -280,7 +283,7 @@ fun ServerDetailScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { PageMessagesHost(vm.shown, Modifier.padding(bottom = CtrlBottomBarSpace)) },
         topBar = {
-            CtrlTopBar(
+            if (!keyboardOnItsSide()) CtrlTopBar(
                 title = {
                     Column {
                         Text(
@@ -964,6 +967,13 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
     LaunchedEffect(shown, follow) {
         if (follow && shown.isNotEmpty()) listState.scrollToItem(shown.lastIndex)
     }
+    // The keyboard takes room from below: the newest lines stay in sight.
+    LaunchedEffect(follow) {
+        snapshotFlow { listState.layoutInfo.viewportSize.height }.collect {
+            val last = listState.layoutInfo.totalItemsCount - 1
+            if (follow && last >= 0) listState.scrollToItem(last)
+        }
+    }
 
     val send: () -> Unit = {
         if (input.isNotBlank()) {
@@ -979,8 +989,11 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
         emptyList()
     }
 
+    // The keyboard open on a phone on its side leaves room for the field being typed in and little else.
+    var typingCommand by remember { mutableStateOf(false) }
+    val tight = keyboardOnItsSide()
     Column(Modifier.fillMaxSize()) {
-        Row(
+        if (!tight) Row(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -1001,7 +1014,7 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
                 Icon(if (searching) Icons.Filled.Close else Icons.Filled.Search, contentDescription = if (searching) stringResource(R.string.close_search) else stringResource(R.string.search))
             }
         }
-        if (searching) {
+        if (searching && !(tight && typingCommand)) {
             CtrlTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -1013,7 +1026,7 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
             )
         }
 
-        vm.consoleError?.let {
+        vm.consoleError?.takeIf { !tight }?.let {
             ErrorBanner(it, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
         }
 
@@ -1052,14 +1065,14 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
                 }
             }
         }
-        Text(
+        if (!tight) Text(
             stringResource(R.string.long_press_a_line_to_copy),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, top = 6.dp),
         )
 
-        LazyRow(
+        if (!tight) LazyRow(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -1082,7 +1095,7 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
             }
         }
 
-        Row(
+        if (!tight || typingCommand) Row(
             Modifier
                 .fillMaxWidth()
                 .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
@@ -1096,7 +1109,7 @@ private fun ConsoleTab(vm: ServerDetailViewModel) {
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = Mono),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(onSend = { send() }),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).onFocusChanged { typingCommand = it.isFocused },
             )
             Spacer(Modifier.width(8.dp))
             FilledIconButton(

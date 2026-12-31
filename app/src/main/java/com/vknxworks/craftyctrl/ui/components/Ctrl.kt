@@ -139,6 +139,9 @@ import com.vknxworks.craftyctrl.ui.pressScale
 import com.vknxworks.craftyctrl.ui.theme.CtrlColors
 import com.vknxworks.craftyctrl.ui.theme.CtrlType
 import com.vknxworks.craftyctrl.ui.theme.SystemSans
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 
 // The "Ctrl / Signal" building blocks shared by every Ctrl app: top bars, cards, hero card, list rows,
 // bottom bar, switch, buttons, text fields, dialogs and sheets.
@@ -988,3 +991,9 @@ private fun TabLabel(label: String, style: androidx.compose.ui.text.TextStyle, c
         // Not shown: the tab itself already carries its name for TalkBack.
     }
 }
+
+/** The keyboard is open on a phone on its side: there is room for a page's title or for the field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }

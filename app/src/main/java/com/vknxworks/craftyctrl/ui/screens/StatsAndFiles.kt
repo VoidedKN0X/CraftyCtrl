@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -127,6 +128,7 @@ import androidx.annotation.StringRes
 import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.str
 import androidx.compose.ui.res.stringResource
+import com.vknxworks.craftyctrl.ui.components.keyboardOnItsSide
 
 // ---------------------------------------------------------------- stats tab
 
@@ -628,7 +630,7 @@ fun FileEditorScreen(api: CraftyApi, serverId: String, path: String, onBack: () 
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            CtrlTopBar(
+            if (!keyboardOnItsSide()) CtrlTopBar(
                 title = {
                     Column {
                         Text(
@@ -664,6 +666,7 @@ fun FileEditorScreen(api: CraftyApi, serverId: String, path: String, onBack: () 
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .imePadding(),
         ) {
             when {
