@@ -27,6 +27,9 @@ object Lock {
             vaultInstance ?: LockVault(context.applicationContext, "craftyctrl").also { vaultInstance = it }
         }
 
+    /** Whether a login written now is sealed with the lock's key: one for every [CredentialStore], which asks while it writes. */
+    val sealNow = SealNow { vaultInstance?.enabled == true }
+
     private val tokenState = MutableStateFlow<String?>(null)
 
     /** [liveToken] as a flow, so screens can wait for the app to unlock and refresh straight away. */
@@ -133,7 +136,7 @@ object Lock {
     fun disable(context: Context) {
         val store = CredentialStore(context)
         // When it stays on: sealed again at once.
-        vault(context).turnOff(sealAgain = { store.sealToken() }) { store.unsealToken() }
+        sealNow.turnOff(vault(context), sealAgain = { store.sealToken() }) { store.unsealToken() }
         // After the lock: when that stays on, the alerts still need their copy.
         store.syncBackgroundCopy(false)
         AppSettings(context).clearPin()

@@ -94,8 +94,9 @@ class CredentialStore(context: Context) {
         editor.commit()
     }
 
+    /** Only under [WRITING], see [com.vknxworks.craftyctrl.data.lock.SealNow]. */
     private fun wrap(token: String): String =
-        if (vault.enabled) vault.seal(token) ?: error(str(R.string.unlock_craftyctrl_first)) else token
+        if (Lock.sealNow()) vault.seal(token) ?: error(str(R.string.unlock_craftyctrl_first)) else token
 
     /** The app lock was turned on (vault open): encrypt the saved token with its key too. */
     fun sealToken(): Unit = synchronized(WRITING) {
