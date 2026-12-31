@@ -5,11 +5,13 @@ Each version below becomes a GitHub release. To publish a new one: bump `version
 
 ## [2.23.10] - 2026-12-31
 
-CHECKED
+Checked before this release was published, with a made-up Crafty panel on a computer, with builds shrunk like the released one that could reach nothing else, and without a crash of CraftyCtrl. **On a Samsung Galaxy S9:** updated from 2.23.9 with the app lock on, where a wrong PIN was refused and the right one opened the app; and the app lock turned off and on again. **On an Android emulator, with the phone on its side and the keyboard open, in English and in German with the largest text:** a word typed in the console's search, a command typed with the newest lines of the log above it, a word typed in the search of a log, a value typed in the server settings, a word typed in the editor for files, and the port of a new server; all of them could be read while typing. The editor, the server settings and the page for a new server were looked at upright too. In 2.23.9, what was typed on its side in the console's search, in the server settings, in the editor and on the page for a new server could not be seen there. For the pictures of those last three, a copy was used that allows pictures of those pages. **Not tried:** a real Crafty panel and a real finger.
 
 ### Fixed
 - **With the phone on its side, you see what you type in the console.** With the keyboard open, the field for a command and the one for searching the console stood out of sight. Now the page's title and what else stood around the field make room while the keyboard is open.
-- The search in a log, the server settings and the editor for files have more room there too: the title makes way while the keyboard is open.
+- **With the phone on its side, you see what you type in the editor for files, in the server settings and on the page for a new server.** With the keyboard open there was no room left for the text at all.
+- **While you type, those pages use all the room above the keyboard,** also upright: the keyboard's height was taken off twice, so that much of the page stayed empty.
+- The search in a log has more room on a phone on its side: the title makes way while the keyboard is open.
 
 ## [2.23.9] - 2026-12-31
 
