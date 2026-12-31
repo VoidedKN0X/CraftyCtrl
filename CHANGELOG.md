@@ -7,7 +7,7 @@ Each version below becomes a GitHub release. To publish a new one: bump `version
 
 ### Fixed
 - **With the phone on its side, everything in a player's panel can be reached.** It didn't scroll, so kicking, banning and the rest at its end stood below the screen.
-- **A question with a field stays above the keyboard.** With the keyboard open, its buttons were behind it, such as "Send" for a message to all servers, with large text and with the phone on its side.
+- **While you type in a question, the field stays in sight and the buttons come right after it.** Before, they were behind the keyboard, such as "Send" for a message to all servers, with large text and with the phone on its side.
 - In German, French and Dutch, the button in a player's panel to kill the player has its own word. It had the one for stopping a server by force.
 - With large text, the row in Settings that says that notifications are blocked can be read. Its button stands under the words now.
 
