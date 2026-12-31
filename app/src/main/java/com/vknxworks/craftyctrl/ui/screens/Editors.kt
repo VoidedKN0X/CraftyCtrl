@@ -10,6 +10,7 @@ import com.vknxworks.craftyctrl.ui.components.CtrlSwitch
 import com.vknxworks.craftyctrl.ui.components.CtrlTextField
 import com.vknxworks.craftyctrl.ui.components.PageMessages
 import com.vknxworks.craftyctrl.ui.theme.Mono
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -388,7 +389,7 @@ fun BackupEditorSheet(
 
 @Composable
 private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         CtrlSwitch(checked = checked, onCheckedChange = onChange)
     }

@@ -11,6 +11,7 @@ Each version below becomes a GitHub release. To publish a new one: bump `version
 - In German, French and Dutch, the button in a player's panel to kill the player has its own word. It had the one for stopping a server by force.
 - A sign-in that is saved in the very moment the app lock is being turned off can't be lost with the lock any more. (Found by reading the code.)
 - On the page "Players & bans", a screen reader says what the button at the bottom does: "Add" or "Ban a player". It had no name.
+- In the panels for schedules and backups, a tap on the words beside a switch turns it on or off too.
 - With large text, the row in Settings that says that notifications are blocked can be read. Its button stands under the words now.
 
 ## [2.23.8] - 2026-12-30
