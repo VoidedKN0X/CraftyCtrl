@@ -54,8 +54,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.vknxworks.craftyctrl.data.BackupConfig
+import com.vknxworks.craftyctrl.data.CronFault
+import com.vknxworks.craftyctrl.data.ScheduleSaved
 import com.vknxworks.craftyctrl.data.ScheduledTask
 import com.vknxworks.craftyctrl.data.TaskAction
+import com.vknxworks.craftyctrl.data.TaskState
+import com.vknxworks.craftyctrl.data.Timing
+import com.vknxworks.craftyctrl.data.MAX_DAYS
+import com.vknxworks.craftyctrl.data.cronFault
 import com.vknxworks.craftyctrl.ui.SectionLabel
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -64,12 +70,6 @@ import androidx.annotation.StringRes
 import com.vknxworks.craftyctrl.R
 import com.vknxworks.craftyctrl.str
 import androidx.compose.ui.res.stringResource
-
-private enum class Timing(@StringRes private val labelRes: Int) {
-    INTERVAL(R.string.timing_repeat), DAILY(R.string.timing_daily), CRON(R.string.timing_cron);
-
-    val label: String get() = str(labelRes)
-}
 
 @Composable
 private fun unitLabel(u: String): String = when (u) {
@@ -80,8 +80,6 @@ private fun unitLabel(u: String): String = when (u) {
 }
 
 private val timeRegex = Regex("""^([01]?\d|2[0-3]):([0-5]\d)$""")
-// Five space-separated cron fields of digits and * , - /
-private val cronRegex = Regex("""^\s*[\d*,/\-]+(\s+[\d*,/\-]+){4}\s*$""")
 
 /**
  * Create or edit a scheduled task. [existing] null means a new task; [preset] fixes the action
@@ -94,67 +92,53 @@ fun TaskEditorSheet(
     saving: Boolean,
     preset: Pair<TaskAction, String?>? = null,
     onDismiss: () -> Unit,
-    onSave: (JsonObject) -> Unit,
-    onDelete: (() -> Unit)?,
+    onSave: (ScheduledTask?, JsonObject, (ScheduleSaved) -> Unit) -> Unit,
+    onDelete: (ScheduledTask) -> Unit,
     messages: PageMessages,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var name by remember { mutableStateOf(existing?.name.orEmpty()) }
-    var action by remember { mutableStateOf(existing?.kind ?: preset?.first ?: TaskAction.BACKUP) }
-    var actionId by remember { mutableStateOf(existing?.actionId ?: preset?.second) }
-    var command by remember { mutableStateOf(existing?.command.orEmpty()) }
-    var enabled by remember { mutableStateOf(existing?.enabled ?: true) }
-    var oneTime by remember { mutableStateOf(existing?.oneTime ?: false) }
-    var delay by remember { mutableStateOf((existing?.delay ?: 0).toString()) }
-
-    val initialTiming = when {
-        existing?.cronString != null -> Timing.CRON
-        existing?.intervalType == "days" && existing?.startTime != null -> Timing.DAILY
-        else -> if (existing == null) Timing.DAILY else Timing.INTERVAL
-    }
-    var timing by remember { mutableStateOf(initialTiming) }
-    var every by remember { mutableStateOf((existing?.interval ?: 1).toString()) }
-    var unit by remember { mutableStateOf(existing?.intervalType?.takeIf { it in listOf("minutes", "hours", "days") } ?: "hours") }
-    var at by remember { mutableStateOf(existing?.startTime ?: "03:00") }
-    var cron by remember { mutableStateOf(existing?.cronString ?: "0 3 * * *") }
+    // The schedule as Crafty has it; null for a new one, and when it turned out to be gone.
+    var had by remember { mutableStateOf(existing) }
+    // The fields as they opened: what wasn't touched goes back as Crafty had it.
+    var opened by remember { mutableStateOf(TaskState.of(existing, preset)) }
+    var s by remember { mutableStateOf(opened) }
+    // What became of the last save, when that isn't what was asked; shown until the next one.
+    var outcome by remember { mutableStateOf(if (existing?.lacks != null) R.string.saving_repairs_it else null) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     val unsupported = existing != null && (existing.kind == null || existing.intervalType == "reaction")
+    // The chosen backup profile isn't one of the server's any more.
+    val lost = s.action == TaskAction.BACKUP && s.actionId != null && backups.isNotEmpty() && backups.all { it.id != null && it.id != s.actionId }
+    val inDays = s.timing == Timing.INTERVAL && s.unit == "days"
 
     val error: String? = when {
         unsupported -> stringResource(R.string.this_task_type_can_only_be)
-        action == TaskAction.COMMAND && command.isBlank() -> stringResource(R.string.enter_the_command_to_run)
-        timing == Timing.INTERVAL && (every.toIntOrNull() ?: 0) < 1 -> stringResource(R.string.repeat_interval_must_be_at_least)
-        timing == Timing.DAILY && !timeRegex.matches(at.trim()) -> "Use 24-hour time, e.g. 03:00"
-        timing == Timing.CRON && !cronRegex.matches(cron) -> "Cron needs 5 fields, e.g. 0 3 * * *"
-        (delay.toIntOrNull() ?: -1) < 0 -> stringResource(R.string.delay_must_be_0_or_more)
+        s.action == TaskAction.COMMAND && s.command.isBlank() -> stringResource(R.string.enter_the_command_to_run)
+        lost -> stringResource(R.string.choose_another_profile)
+        s.timing == Timing.INTERVAL && (s.every.toIntOrNull() ?: 0) < 1 -> stringResource(R.string.repeat_interval_must_be_at_least)
+        inDays && s.every.toInt() > MAX_DAYS -> stringResource(R.string.repeat_at_most_days, MAX_DAYS)
+        (s.timing == Timing.DAILY || inDays) && !timeRegex.matches(s.at.trim()) -> stringResource(R.string.use_24_hour_time)
+        // What the web panel saved may have names in it, like "mon".
+        s.timing == Timing.CRON && !(had != null && s.sameTiming(opened)) && cronFault(s.cron) != null ->
+            stringResource(if (cronFault(s.cron) == CronFault.WEEKDAY) R.string.cron_weekdays else R.string.cron_needs_5_fields)
+        (s.delay.toIntOrNull() ?: -1) < 0 -> stringResource(R.string.delay_must_be_0_or_more)
         else -> null
     }
 
-    fun build(): JsonObject = buildJsonObject {
-        put("name", name.trim().ifEmpty { action.label })
-        put("enabled", enabled)
-        put("action", action.api)
-        // The backup config to run; other actions don't take one.
-        if (action == TaskAction.BACKUP) actionId?.let { put("action_id", it) }
-        put("command", if (action == TaskAction.COMMAND) command.trim().removePrefix("/") else "")
-        put("one_time", oneTime)
-        put("delay", delay.toIntOrNull() ?: 0)
-        when (timing) {
-            Timing.INTERVAL -> {
-                put("interval", every.toInt())
-                put("interval_type", unit)
-                put("cron_string", "")
-            }
-            Timing.DAILY -> {
-                put("interval", 1)
-                put("interval_type", "days")
-                put("start_time", at.trim().padStart(5, '0'))
-                put("cron_string", "")
-            }
-            Timing.CRON -> {
-                put("interval_type", "")
-                put("cron_string", cron.trim().replace(Regex("\\s+"), " "))
+    fun save() {
+        outcome = null
+        onSave(had, s.fields(opened, had, s.action.label)) { saved ->
+            when (saved) {
+                is ScheduleSaved.Yes, ScheduleSaved.Unchecked -> onDismiss()
+                // The page keeps what was entered; the next Save makes the schedule anew.
+                ScheduleSaved.Gone -> { had = null; outcome = R.string.schedule_gone }
+                ScheduleSaved.NotThere -> { had = null; outcome = R.string.schedule_not_there_save }
+                ScheduleSaved.Differs -> outcome = R.string.schedule_differs
+                // The next Save goes to this one, not to a second.
+                is ScheduleSaved.TooLong -> {
+                    saved.made?.let { had = it; opened = TaskState.of(it) }
+                    outcome = R.string.schedule_too_long
+                }
             }
         }
     }
@@ -171,12 +155,12 @@ fun TaskEditorSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                if (existing == null) stringResource(R.string.new_schedule) else stringResource(R.string.edit_schedule),
+                if (had == null) stringResource(R.string.new_schedule) else stringResource(R.string.edit_schedule),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
             CtrlTextField(
-                value = name, onValueChange = { name = it.take(64) },
+                value = s.name, onValueChange = { s = s.copy(name = it.take(64)) },
                 label = { Text(stringResource(R.string.name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
 
@@ -184,27 +168,27 @@ fun TaskEditorSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TaskAction.entries.forEach { a ->
                     FilterChip(
-                        selected = action == a,
-                        onClick = { action = a },
+                        selected = s.action == a,
+                        onClick = { s = s.copy(action = a) },
                         enabled = preset == null,
                         label = { Text(a.label) },
                     )
                 }
             }
-            when (action) {
+            when (s.action) {
                 TaskAction.COMMAND -> CtrlTextField(
-                    value = command, onValueChange = { command = it.replace("\n", " ") },
+                    value = s.command, onValueChange = { s = s.copy(command = it.replace("\n", " ")) },
                     label = { Text(stringResource(R.string.command_without)) }, singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = Mono),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TaskAction.BACKUP -> if (backups.size > 1) {
+                TaskAction.BACKUP -> if (backups.size > 1 || lost) {
                     Text(stringResource(R.string.backup_profile), style = MaterialTheme.typography.bodyMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         backups.forEach { b ->
                             FilterChip(
-                                selected = actionId == b.id || (actionId == null && b.isDefault),
-                                onClick = { actionId = b.id },
+                                selected = s.actionId == b.id || (s.actionId == null && b.isDefault),
+                                onClick = { s = s.copy(actionId = b.id) },
                                 label = { Text(b.name) },
                             )
                         }
@@ -217,78 +201,86 @@ fun TaskEditorSheet(
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 Timing.entries.forEachIndexed { i, t ->
                     SegmentedButton(
-                        selected = timing == t,
-                        onClick = { timing = t },
+                        selected = s.timing == t,
+                        onClick = { s = s.copy(timing = t) },
                         shape = SegmentedButtonDefaults.itemShape(i, Timing.entries.size),
                     ) { Text(t.label) }
                 }
             }
-            when (timing) {
+            when (s.timing) {
                 Timing.INTERVAL -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.every), style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.width(10.dp))
                     CtrlTextField(
-                        value = every, onValueChange = { v -> every = v.filter { it.isDigit() }.take(4) },
+                        value = s.every, onValueChange = { v -> s = s.copy(every = v.filter { it.isDigit() }.take(6)) },
                         singleLine = true, modifier = Modifier.width(88.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
                     Spacer(Modifier.width(10.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("minutes", "hours", "days").forEach { u ->
-                            FilterChip(selected = unit == u, onClick = { unit = u }, label = { Text(unitLabel(u)) })
+                            FilterChip(selected = s.unit == u, onClick = { s = s.copy(unit = u) }, label = { Text(unitLabel(u)) })
                         }
                     }
                 }
-                Timing.DAILY -> CtrlTextField(
-                    value = at, onValueChange = { at = it.filter { c -> c.isDigit() || c == ':' }.take(5) },
-                    label = { Text(stringResource(R.string.time_24_hour_server_s_clock)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Timing.DAILY -> Unit
                 Timing.CRON -> CtrlTextField(
-                    value = cron, onValueChange = { cron = it.take(64) },
+                    value = s.cron, onValueChange = { s = s.copy(cron = it.take(64)) },
                     label = { Text(stringResource(R.string.cron_minute_hour_day_month_weekday)) }, singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = Mono),
-                    supportingText = { Text(stringResource(R.string.example_0_3_runs_at_03)) },
+                    // Elsewhere cron counts them from Sunday.
+                    supportingText = {
+                        val weekdays = s.cron.trim().split(Regex("\\s+")).getOrNull(4).let { it != null && it != "*" }
+                        Text(stringResource(if (weekdays) R.string.cron_weekdays else R.string.example_0_3_runs_at_03))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (s.timing == Timing.DAILY || inDays) {
+                CtrlTextField(
+                    value = s.at, onValueChange = { s = s.copy(at = it.filter { c -> c.isDigit() || c == ':' }.take(5)) },
+                    label = { Text(stringResource(R.string.time_24_hour_server_s_clock)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
             CtrlTextField(
-                value = delay, onValueChange = { v -> delay = v.filter { it.isDigit() }.take(5) },
+                value = s.delay, onValueChange = { v -> s = s.copy(delay = v.filter { it.isDigit() }.take(5)) },
                 label = { Text(stringResource(R.string.delay_before_running_seconds)) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
             )
-            ToggleRow(stringResource(R.string.enabled), enabled) { enabled = it }
-            ToggleRow(stringResource(R.string.run_once_then_delete), oneTime) { oneTime = it }
+            ToggleRow(stringResource(R.string.enabled), s.enabled) { s = s.copy(enabled = it) }
+            ToggleRow(stringResource(R.string.run_once_then_delete), s.oneTime) { s = s.copy(oneTime = it) }
 
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            (error ?: outcome?.let { stringResource(it) })?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (onDelete != null) {
+                if (had != null) {
                     CtrlSecondaryButton(onClick = { confirmDelete = true }, enabled = !saving) {
                         Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-                CtrlButton(onClick = { onSave(build()) }, enabled = error == null && !saving) {
+                CtrlButton(onClick = ::save, enabled = error == null && !saving) {
                     if (saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.save))
                 }
             }
         }
     }
 
-    if (confirmDelete && onDelete != null) {
+    had?.takeIf { confirmDelete }?.let { task ->
         CtrlDialog(
             sensitive = true,
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_this_schedule)) },
             scrolls = true,
-            text = { Text(stringResource(R.string.x_will_stop_running_this_can, existing?.name.orEmpty())) },
+            text = { Text(stringResource(R.string.x_will_stop_running_this_can, task.name)) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDelete() }) {
+                TextButton(onClick = { confirmDelete = false; onDelete(task) }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },

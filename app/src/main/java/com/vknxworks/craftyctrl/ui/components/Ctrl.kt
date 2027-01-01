@@ -1,6 +1,10 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.craftyctrl.ui.components
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.onFocusedBoundsChanged
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
@@ -564,7 +568,9 @@ fun CtrlSwitch(
     enabled: Boolean = true,
 ) {
     val knobX by animateDpAsState(if (checked) 20.dp else 0.dp, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium), label = "knob")
-    val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "track")
+    // In light mode the darker accent: a white knob on the pale one is hard to see.
+    val on = if (LocalCtrlColors.current.isDark) CtrlColors.Accent else CtrlColors.AccentText
+    val track by animateColorAsState(if (checked) on else CtrlColors.SwitchOff, label = "track")
     val knob by animateColorAsState(if (checked) Color.White else CtrlColors.Inactive, label = "knobColor")
     Box(
         modifier
@@ -900,6 +906,7 @@ fun CtrlSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
+        modifier = panelTop(),
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = SheetShape,
@@ -997,3 +1004,10 @@ private fun TabLabel(label: String, style: androidx.compose.ui.text.TextStyle, c
 @Composable
 fun keyboardOnItsSide(): Boolean =
     WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
+
+/**
+ * The room above a panel. Without it, a panel pads its own top by how near it is to the edge, which changes its height,
+ * which moves it again: one that is almost as tall as the screen never came to rest, and didn't react to taps any more.
+ */
+@Composable
+fun panelTop(): Modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))

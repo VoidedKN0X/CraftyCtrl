@@ -22,6 +22,7 @@ import com.vknxworks.craftyctrl.data.FileResult
 import com.vknxworks.craftyctrl.data.HistoryPoint
 import com.vknxworks.craftyctrl.data.HostStats
 import com.vknxworks.craftyctrl.data.join
+import com.vknxworks.craftyctrl.data.ScheduleSaved
 import com.vknxworks.craftyctrl.data.ScheduledTask
 import com.vknxworks.craftyctrl.data.ServerConfig
 import com.vknxworks.craftyctrl.data.TaskAction
@@ -1416,15 +1417,19 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
     var savingEdit by mutableStateOf(false)
         private set
 
-    /** Creates a task when [existing] is null, otherwise updates it. Calls [onDone] on success. */
-    fun saveTask(existing: ScheduledTask?, fields: JsonObject, onDone: () -> Unit) {
+    /** Creates a schedule when [existing] is null, otherwise updates it; [done] hears what Crafty has now. */
+    fun saveTask(existing: ScheduledTask?, fields: JsonObject, done: (ScheduleSaved) -> Unit) {
         if (savingEdit) return
         viewModelScope.launch {
             savingEdit = true
             try {
-                if (existing == null) api.createTask(serverId, fields) else api.updateTask(serverId, existing.id, fields)
-                _messages.send(if (existing == null) str(R.string.schedule_created) else str(R.string.schedule_saved))
-                onDone()
+                val saved = api.saveTask(serverId, existing?.id, fields)
+                when (saved) {
+                    is ScheduleSaved.Yes -> _messages.send(str(if (existing == null) R.string.schedule_created else R.string.schedule_saved))
+                    ScheduleSaved.Unchecked -> _messages.send(str(R.string.schedule_not_checked))
+                    else -> Unit
+                }
+                done(saved)
                 loadTasks()
             } catch (e: Exception) {
                 _messages.send(e.userMessage())
@@ -1469,18 +1474,52 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
     }
 
     fun setTaskEnabled(task: ScheduledTask, enabled: Boolean) {
-        fun swap(value: Boolean) {
-            tasks = tasks.copy(data = tasks.data?.map { if (it.id == task.id) it.copy(enabled = value) else it })
+        fun swap(now: ScheduledTask) {
+            tasks = tasks.copy(data = tasks.data?.map { if (it.id == task.id) now else it })
         }
-        swap(enabled)
+        swap(task.copy(enabled = enabled))
         viewModelScope.launch {
             try {
-                api.setTaskEnabled(serverId, task.id, enabled)
+                when (val saved = api.changeTask(serverId, task) { it.copy(enabled = enabled) }) {
+                    // (Made anew it has another number.)
+                    is ScheduleSaved.Yes -> swap(saved.task)
+                    ScheduleSaved.Unchecked -> Unit
+                    else -> notAsSent(task, saved)
+                }
             } catch (e: Exception) {
-                swap(!enabled)
+                swap(task)
                 _messages.send(e.userMessage())
             }
         }
+    }
+
+    /** Gives a schedule the command it lacks; on or off stays as it is. */
+    fun repairTask(task: ScheduledTask) {
+        viewModelScope.launch {
+            try {
+                when (val saved = api.changeTask(serverId, task) { it.copy(command = it.lacks ?: it.command) }) {
+                    is ScheduleSaved.Yes -> _messages.send(str(R.string.schedule_repaired))
+                    ScheduleSaved.Unchecked -> _messages.send(str(R.string.schedule_not_checked))
+                    else -> return@launch notAsSent(task, saved)
+                }
+                loadTasks()
+            } catch (e: Exception) {
+                _messages.send(e.userMessage())
+            }
+        }
+    }
+
+    /** Says that a schedule is gone or different from what was sent, and shows the list as Crafty has it. */
+    private suspend fun notAsSent(task: ScheduledTask, saved: ScheduleSaved) {
+        loadTasks()
+        _messages.send(
+            when (saved) {
+                ScheduleSaved.Gone -> str(R.string.schedule_gone_x, task.name)
+                ScheduleSaved.NotThere -> str(R.string.schedule_not_there)
+                is ScheduleSaved.TooLong -> str(R.string.schedule_too_long)
+                else -> str(R.string.schedule_differs)
+            },
+        )
     }
 
     // ------------------------------------------------------------ warned restarts and stops
@@ -1505,6 +1544,8 @@ class ServerDetailViewModel(private val api: CraftyApi, val serverId: String) : 
         viewModelScope.launch {
             try {
                 try {
+                    // Crafty runs the command of a schedule; without one it would say "ok" and do nothing.
+                    if (task.lacks != null) throw CraftyException(404, "NO_COMMAND", "")
                     api.runTask(serverId, task.id)
                 } catch (e: CraftyException) {
                     if (e.httpCode !in listOf(404, 405)) throw e

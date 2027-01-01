@@ -334,8 +334,17 @@ data class ScheduledTask(
     val cronString: String? = null,
     val oneTime: Boolean = false,
     val delay: Int = 0,
+    /** The task a "reaction" runs after. */
+    val parent: Int? = null,
 ) {
     val kind: TaskAction? get() = TaskAction.of(action)
+
+    /** The command it lacks to do what it says; CraftyCtrl up to 2.23.10 left it out. */
+    val lacks: String? get() = kind?.runs?.takeIf { it != command }
+
+    /** A backup of a profile that isn't there any more, as far as [backups] says: Crafty can't run it. */
+    fun lostProfile(backups: List<BackupConfig>?): Boolean =
+        kind == TaskAction.BACKUP && actionId != null && !backups.isNullOrEmpty() && backups.all { it.id != null && it.id != actionId }
 
     companion object {
         fun from(o: JsonObject): ScheduledTask? {
@@ -356,6 +365,7 @@ data class ScheduledTask(
                 cronString = o.str("cron_string").meaningful(),
                 oneTime = o.bool("one_time") ?: false,
                 delay = o.int("delay") ?: 0,
+                parent = o.int("parent"),
             )
         }
 
@@ -383,7 +393,8 @@ data class ScheduledTask(
             val type = o.str("interval_type").meaningful()
             if (type == "reaction") return str(R.string.runs_after_another_task)
             val interval = o.str("interval").meaningful()
-            val at = o.str("start_time").meaningful()
+            // Crafty plans with the time for days only; the others have one too, which says nothing.
+            val at = o.str("start_time").meaningful().takeIf { type !in listOf("minutes", "hours") }
             val base = when {
                 interval != null && type != null -> everyLabel(interval, type)
                 type != null -> type.replaceFirstChar { it.uppercase() }

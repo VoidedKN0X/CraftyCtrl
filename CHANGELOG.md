@@ -3,6 +3,24 @@
 Each version below becomes a GitHub release. To publish a new one: bump `versionCode` and
 `versionName` in `app/build.gradle.kts`, add a matching `## [x.y.z]` section here, and push to `main`.
 
+## [2.23.11] - 2027-01-01
+
+Checked before this release was published, with Crafty's own program (4.10.2, 4.10.3 and 4.11.2) and a made-up server on a computer, and without a crash of CraftyCtrl. **On an Android emulator,** each time compared with what Crafty had afterwards: schedules made, changed, turned off and on, repaired, run at once, and deleted elsewhere while CraftyCtrl showed them; a sign-in that had ended; and the editor for a schedule, in six text sizes on its side and in three upright. **On a Samsung Galaxy S9,** with a copy shrunk like the released one: updated from 2.23.10 with the app lock on, where a wrong PIN was refused and the right one opened the app. Not tried: a Crafty that someone really uses, and a real fingerprint.
+
+### Fixed
+- **Schedules for a backup, restart, start or stop that you made or changed in CraftyCtrl never ran. Please look at your schedules, above all at the backups.** Crafty showed them, but CraftyCtrl had left out the command Crafty needs. New ones now run. One that lacks its command says "Doesn't run" and has a "Repair" button; nothing is changed until you confirm it.
+- **Changing a schedule could delete it without a word,** in Crafty 4.10.3 and newer. CraftyCtrl now sends all of its values, reads the schedule back and only then says "Schedule saved". If Crafty deleted or changed it, the editor says so and keeps what you entered.
+- "Every 3 days at 04:00" opens as what it is, no longer as "Daily at". What you don't touch in the editor stays as it was.
+- Turning a task that runs after another task off and on no longer loses that other task. Crafty 4.10.3 to 4.10.5 themselves delete such a task when it is turned on; CraftyCtrl then makes it anew. It gets a new number: if a third task runs after that one, link it again in Crafty's web panel.
+- "Run now" also works for a schedule that lacks its command.
+- A schedule whose backup profile isn't there any more says so, and you can choose another profile.
+- When someone else deleted a schedule in the meantime, CraftyCtrl says that it isn't in Crafty any more and loads the list again.
+- On Crafty 4.11, a server without schedules no longer shows an error instead of an empty list.
+- If the connection drops while the schedules load, CraftyCtrl says so instead of leaving some out. (Found and repaired by reading the code.)
+- Repeats and cron lines that Crafty can't plan are refused with the reason.
+- In the light theme, a switch that is on is easier to see: it has a darker colour.
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. CraftyCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## [2.23.10] - 2026-12-31
 
 Checked before this release was published, with a made-up Crafty panel on a computer, with builds shrunk like the released one that could reach nothing else, and without a crash of CraftyCtrl. **On a Samsung Galaxy S9:** updated from 2.23.9 with the app lock on, where a wrong PIN was refused and the right one opened the app; and the app lock turned off and on again. **On an Android emulator, with the phone on its side and the keyboard open, in English and in German with the largest text:** a word typed in the console's search, a command typed with the newest lines of the log above it, a word typed in the search of a log, a value typed in the server settings, a word typed in the editor for files, and the port of a new server; all of them could be read while typing. The editor, the server settings and the page for a new server were looked at upright too. In 2.23.9, what was typed on its side in the console's search, in the server settings, in the editor and on the page for a new server could not be seen there. For the pictures of those last three, a copy was used that allows pictures of those pages. **Not tried:** a real Crafty panel and a real finger.

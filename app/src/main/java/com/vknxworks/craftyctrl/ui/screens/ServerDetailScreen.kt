@@ -1158,6 +1158,7 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
     LaunchedEffect(vm) { if (vm.backups.data == null) vm.loadBackups() }
     val state = vm.backups
     var editingTask by remember { mutableStateOf<TaskEdit?>(null) }
+    var repairing by remember { mutableStateOf<ScheduledTask?>(null) }
     var editingBackup by remember { mutableStateOf<BackupConfig?>(null) }
     var restoring by remember { mutableStateOf<BackupConfig?>(null) }
     val activity = LocalContext.current.findFragmentActivity()
@@ -1234,6 +1235,7 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
                     enabled = vm.backupInFlight == null,
                     onToggle = { t, on -> vm.setTaskEnabled(t, on) },
                     onEditTask = { t -> editingTask = TaskEdit(t, null) },
+                    onRepairTask = { t -> repairing = t },
                     onAddSchedule = { editingTask = TaskEdit(null, TaskAction.BACKUP to b.id) },
                     onEdit = { editingBackup = b },
                     onRestore = { vm.loadBackupFiles(b); restoring = b },
@@ -1250,6 +1252,7 @@ private fun BackupsTab(vm: ServerDetailViewModel) {
     }
 
     editingTask?.let { e -> TaskEditor(vm, e) { editingTask = null } }
+    repairing?.let { t -> RepairDialog(t, onDismiss = { repairing = null }) { vm.repairTask(t) } }
     restoring?.let { b ->
         RestoreDialog(
             config = b,
@@ -1291,6 +1294,7 @@ private fun BackupCard(
     enabled: Boolean,
     onToggle: (ScheduledTask, Boolean) -> Unit,
     onEditTask: (ScheduledTask) -> Unit,
+    onRepairTask: (ScheduledTask) -> Unit,
     onAddSchedule: () -> Unit,
     onEdit: () -> Unit,
     onRestore: () -> Unit,
@@ -1373,6 +1377,7 @@ private fun BackupCard(
                             if (t.name != t.actionLabel) {
                                 Text(t.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            if (t.lacks != null) NeverRuns { onRepairTask(t) }
                         }
                         CtrlSwitch(checked = t.enabled, onCheckedChange = { onToggle(t, it) })
                     }
@@ -1425,6 +1430,7 @@ private fun SchedulesTab(vm: ServerDetailViewModel) {
     val state = vm.tasks
     var editing by remember { mutableStateOf<TaskEdit?>(null) }
     var confirmRun by remember { mutableStateOf<ScheduledTask?>(null) }
+    var repairing by remember { mutableStateOf<ScheduledTask?>(null) }
 
     val list = rememberLazyListState()
     ScrollToTopOnReselect("detail:5", list)
@@ -1455,23 +1461,28 @@ private fun SchedulesTab(vm: ServerDetailViewModel) {
         }
         if (list != null) {
             items(list, key = { it.id }) { t ->
-                TaskCard(t, onClick = { editing = TaskEdit(t, null) }, onRun = { confirmRun = t }) { enabled -> vm.setTaskEnabled(t, enabled) }
+                TaskCard(t, profileGone = t.lostProfile(vm.backups.data), onClick = { editing = TaskEdit(t, null) }, onRun = { confirmRun = t }, onRepair = { repairing = t }) { enabled -> vm.setTaskEnabled(t, enabled) }
             }
         }
     }
 
     editing?.let { e -> TaskEditor(vm, e) { editing = null } }
+    repairing?.let { t -> RepairDialog(t, onDismiss = { repairing = null }) { vm.repairTask(t) } }
     confirmRun?.let { t ->
         CtrlDialog(
             onDismissRequest = { confirmRun = null },
             title = { Text(stringResource(R.string.run_x_now, t.name)) },
             scrolls = true,
-            text = { Text(t.command?.let { "${t.actionLabel}: $it" } ?: t.actionLabel) },
+            text = { Text(t.what) },
             confirmButton = { TextButton(onClick = { confirmRun = null; vm.runTaskNow(t) }) { Text(stringResource(R.string.run_now)) } },
             dismissButton = { TextButton(onClick = { confirmRun = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
+
+/** What a schedule does; for Crafty's own actions the order says nothing more than the action. */
+private val ScheduledTask.what: String
+    get() = command?.takeIf { kind == TaskAction.COMMAND || kind == null }?.let { "$actionLabel: $it" } ?: actionLabel
 
 /** What the task editor is opened for: an existing task, or a new one with an optional preset action. */
 private data class TaskEdit(val task: ScheduledTask?, val preset: Pair<TaskAction, String?>?)
@@ -1484,14 +1495,40 @@ private fun TaskEditor(vm: ServerDetailViewModel, e: TaskEdit, close: () -> Unit
         saving = vm.savingEdit,
         preset = e.preset,
         onDismiss = close,
-        onSave = { fields -> vm.saveTask(e.task, fields, close) },
-        onDelete = e.task?.let { t -> { vm.deleteTask(t, close) } },
+        onSave = vm::saveTask,
+        onDelete = { t -> vm.deleteTask(t, close) },
         messages = vm.shown,
     )
 }
 
 @Composable
-private fun TaskCard(t: ScheduledTask, onClick: () -> Unit, onRun: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun RepairDialog(t: ScheduledTask, onDismiss: () -> Unit, onRepair: () -> Unit) {
+    CtrlDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.repair_x, t.name)) },
+        scrolls = true,
+        text = { Text(stringResource(if (t.enabled) R.string.repair_on else R.string.repair_off, t.actionLabel, t.schedule)) },
+        confirmButton = { TextButton(onClick = { onDismiss(); onRepair() }) { Text(stringResource(R.string.repair)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Said of a schedule that Crafty has no order for, with the button that gives it one. */
+@Composable
+private fun NeverRuns(onRepair: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.doesn_t_run),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        TextButton(onClick = onRepair) { Text(stringResource(R.string.repair)) }
+    }
+}
+
+@Composable
+private fun TaskCard(t: ScheduledTask, profileGone: Boolean, onClick: () -> Unit, onRun: () -> Unit, onRepair: () -> Unit, onToggle: (Boolean) -> Unit) {
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(22.dp),
@@ -1507,15 +1544,19 @@ private fun TaskCard(t: ScheduledTask, onClick: () -> Unit, onRun: () -> Unit, o
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(t.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(t.schedule, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val what = t.command?.let { "${t.actionLabel}: $it" } ?: t.actionLabel
                 Text(
-                    what,
+                    t.what,
                     style = MaterialTheme.typography.bodySmall,
-                    fontFamily = if (t.command != null) Mono else FontFamily.Default,
+                    fontFamily = if (t.what != t.actionLabel) Mono else FontFamily.Default,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (profileGone) {
+                    Text(stringResource(R.string.profile_gone), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                } else if (t.lacks != null) {
+                    NeverRuns(onRepair)
+                }
             }
             IconButton(onClick = onRun) { Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.run_now)) }
             CtrlSwitch(checked = t.enabled, onCheckedChange = onToggle)

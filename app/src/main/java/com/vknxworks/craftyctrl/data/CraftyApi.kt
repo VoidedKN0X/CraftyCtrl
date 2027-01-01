@@ -2,6 +2,7 @@ package com.vknxworks.craftyctrl.data
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -393,6 +394,7 @@ class CraftyApi(
     private suspend fun probeTasks(serverId: String): List<ScheduledTask>? = coroutineScope {
         val found = mutableListOf<ScheduledTask>()
         var lookupsWork = false
+        var refused = false
         var start = 1
         var highestHit = 0
         while (start <= MAX_TASK_PROBE && start <= highestHit + TASK_PROBE_GAP) {
@@ -402,31 +404,55 @@ class CraftyApi(
             for ((id, result) in batch) {
                 val (code, body) = result
                 if (code == 200) {
-                    // Crafty sends the task as a bare object here, not wrapped in "data".
-                    val root = runCatching { json.parseToJsonElement(body) }.getOrNull() as? JsonObject ?: continue
-                    val data = root.obj("data") ?: root
+                    val data = objectIn(body)?.let { it.obj("data") ?: it } ?: continue
                     lookupsWork = true
                     // Task ids are shared across servers, so keep scanning past other servers' tasks.
                     highestHit = maxOf(highestHit, id)
                     val owner = data.str("server_id")
-                    if (owner == null || owner == serverId) {
-                        val withId = if (data.str("schedule_id") == null && data.str("id") == null) {
-                            JsonObject(data + ("schedule_id" to JsonPrimitive(id.toString())))
-                        } else {
-                            data
-                        }
-                        ScheduledTask.from(withId)?.let(found::add)
-                    }
-                } else if ("DoesNotExist" in body || (code == 403 && "NOT_AUTHORIZED" in body)) {
-                    // Newer versions answer a missing id with this 403. Without the right to see schedules, the list above was refused already.
+                    if (owner == null || owner == serverId) taskIn(data, id.toString())?.let(found::add)
+                } else if ("DoesNotExist" in body) {
                     lookupsWork = true
-                } else if (code == 401) {
-                    throw refusal(code, runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull())
+                } else if (code == 0) {
+                    // Without its answer a schedule would be missing from the list without a word.
+                    throw CraftyException(0, "NETWORK", body)
+                } else if (code == 401 || code == 403) {
+                    // (NOT_AUTHORIZED: no right to see schedules, and since 4.11 also "there is none with this number".)
+                    val answer = objectIn(body)
+                    if (code == 401 || answer?.str("error") == "ACCESS_DENIED") throw refusal(code, answer)
+                    refused = true
                 }
             }
             start += TASK_PROBE_BATCH
         }
+        if (!lookupsWork && refused) {
+            if (!seesAll()) throw CraftyException(403, "NO_SCHEDULES", str(R.string.no_schedules_shown))
+            lookupsWork = true
+        }
         if (lookupsWork) found.sortedBy { it.id.toIntOrNull() ?: Int.MAX_VALUE } else null
+    }
+
+    /** One schedule's answer. Crafty sends it as a bare object here, not wrapped in "data". */
+    private fun taskIn(data: JsonObject, id: String): ScheduledTask? {
+        val withId = if (data.str("schedule_id") == null && data.str("id") == null) {
+            JsonObject(data + ("schedule_id" to JsonPrimitive(id)))
+        } else {
+            data
+        }
+        return ScheduledTask.from(withId)
+    }
+
+    private fun objectIn(body: String): JsonObject? = runCatching { json.parseToJsonElement(body) }.getOrNull() as? JsonObject
+
+    /** A superuser signed in with a password: nothing is kept from them. (An API key can have fewer rights than its user.) */
+    private suspend fun seesAll(): Boolean {
+        val payload = token?.split('.')?.getOrNull(1) ?: return false
+        val claims = runCatching { String(Base64.decode(payload, Base64.URL_SAFE)) }.getOrNull()?.let(::objectIn) ?: return false
+        if ("token_id" in claims) return false
+        return try {
+            (call("GET", "/users/@me") as? JsonObject)?.obj("data")?.bool("superuser") == true
+        } catch (e: CraftyException) {
+            false
+        }
     }
 
     /** Status code and body of an authenticated GET; code 0 means a network failure. */
@@ -445,12 +471,57 @@ class CraftyApi(
         }
     }
 
-    suspend fun createTask(serverId: String, fields: JsonObject) {
-        call("POST", "/servers/$serverId/tasks", jsonBody(fields))
+    /** One schedule; null when Crafty doesn't have it. Only the list can tell: a 403 may also be a session that ended. */
+    private suspend fun task(serverId: String, taskId: String): ScheduledTask? {
+        val (code, body) = getRaw("/servers/$serverId/tasks/$taskId")
+        if (code == 403 || code == 404 || "DoesNotExist" in body) return tasks(serverId).find { it.id == taskId }
+        if (code == 0) throw CraftyException(0, "NETWORK", body)
+        val answer = objectIn(body)
+        return answer?.takeIf { code == 200 }?.let { taskIn(it.obj("data") ?: it, taskId) } ?: throw refusal(code, answer)
     }
 
-    suspend fun updateTask(serverId: String, taskId: String, fields: JsonObject) {
-        call("PATCH", "/servers/$serverId/tasks/$taskId", jsonBody(fields))
+    /** The newest schedule that is what was [sent]. */
+    private suspend fun made(serverId: String, sent: JsonObject): ScheduledTask? = tasks(serverId).lastOrNull { it.isAs(sent) }
+
+    /** Makes ([taskId] null) or changes a schedule and reads it back: Crafty answers "ok" too when it threw the schedule away. */
+    suspend fun saveTask(serverId: String, taskId: String?, fields: JsonObject): ScheduleSaved {
+        if (taskId != null && task(serverId, taskId) == null) return ScheduleSaved.NotThere
+        return sendTask(serverId, taskId, fields)
+    }
+
+    private suspend fun sendTask(serverId: String, taskId: String?, fields: JsonObject): ScheduleSaved {
+        val answer = try {
+            if (taskId != null) {
+                call("PATCH", "/servers/$serverId/tasks/$taskId", jsonBody(fields))
+            } else {
+                call("POST", "/servers/$serverId/tasks", jsonBody(fields))
+            }
+        } catch (e: CraftyException) {
+            if (e.httpCode != 500 || !tooLongForOlder(fields)) throw e
+            return ScheduleSaved.TooLong(if (taskId != null) null else try { made(serverId, fields) } catch (x: CraftyException) { null })
+        }
+        val there = try {
+            val data = (answer as? JsonObject)?.obj("data")
+            val id = taskId ?: data?.int("schedule_id")?.toString()
+            when {
+                id != null -> task(serverId, id)
+                // It gives no number for one it threw away, nor for one that is off.
+                data != null && "schedule_id" in data && fields.bool("enabled") == true && fields.str("interval_type") != "reaction" -> null
+                else -> made(serverId, fields)
+            }
+        } catch (e: CraftyException) {
+            return ScheduleSaved.Unchecked
+        }
+        return if (there == null) ScheduleSaved.Gone else if (there.isAs(fields)) ScheduleSaved.Yes(there) else ScheduleSaved.Differs
+    }
+
+    /** Changes [what] of a schedule and sends the rest as Crafty has it now. */
+    suspend fun changeTask(serverId: String, task: ScheduledTask, what: (ScheduledTask) -> ScheduledTask): ScheduleSaved {
+        val now = what(task(serverId, task.id) ?: return ScheduleSaved.NotThere)
+        val saved = sendTask(serverId, task.id, now.whole())
+        // Crafty 4.10.3 to 4.10.5 delete a reaction when it is turned on, whatever is sent; a new one they take.
+        if (saved == ScheduleSaved.Gone && now.intervalType == "reaction") return sendTask(serverId, null, now.whole())
+        return saved
     }
 
     suspend fun deleteTask(serverId: String, taskId: String) {
@@ -471,11 +542,6 @@ class CraftyApi(
             }
         }
         call("PATCH", "/servers/$serverId/backups/config", jsonBody(fields))
-    }
-
-    suspend fun setTaskEnabled(serverId: String, taskId: String, enabled: Boolean) {
-        val body = buildJsonObject { put("enabled", enabled) }
-        call("PATCH", "/servers/$serverId/tasks/$taskId", jsonBody(body))
     }
 
     // ------------------------------------------------------------ server management
